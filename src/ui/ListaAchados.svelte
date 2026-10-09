@@ -1,0 +1,115 @@
+<script lang="ts">
+  import type { Decisoes, Grupo } from '../decisoes'
+  import type { TipoDado } from '../tipos'
+  import { ROTULOS } from './rotulos'
+  import { trecho } from './trecho'
+
+  let {
+    decisoes,
+    texto,
+    versao,
+    onMudou,
+  }: { decisoes: Decisoes; texto: string; versao: number; onMudou: () => void } = $props()
+
+  const grupos = $derived.by(() => {
+    void versao
+    return decisoes.grupos()
+  })
+  const pendentes = $derived(grupos.filter((g) => decisoes.decisaoDoGrupo(g.chave) === 'pendente'))
+  const decididos = $derived(grupos.filter((g) => decisoes.decisaoDoGrupo(g.chave) !== 'pendente'))
+  const tiposPendentes = $derived([...new Set(pendentes.map((g) => g.tipo))])
+
+  let termo = $state('')
+  let resultadoTermo = $state('')
+
+  function marcarTermo(e: SubmitEvent) {
+    e.preventDefault()
+    const n = decisoes.adicionarTermo(termo)
+    resultadoTermo = n ? `${n} ocorrência(s) marcada(s).` : 'Nenhuma ocorrência nova encontrada.'
+    termo = ''
+    onMudou()
+  }
+
+  const agir = (f: () => void) => () => {
+    f()
+    onMudou()
+  }
+  const contar = (tipo: TipoDado) => pendentes.filter((g) => g.tipo === tipo).length
+</script>
+
+{#snippet item(g: Grupo)}
+  {@const d = decisoes.decisaoDoGrupo(g.chave)}
+  {@const t = trecho(texto, g.ocorrencias[0])}
+  <li class="grupo {d}" data-valor={g.ocorrencias[0].valor}>
+    <div class="cabeca">
+      <span class="tipo">{ROTULOS[g.tipo]}</span>
+      <strong>{t.valor}</strong>
+      {#if g.ocorrencias.length > 1}<span class="qtd">{g.ocorrencias.length}×</span>{/if}
+    </div>
+    <p class="contexto">{t.antes}<mark>{t.valor}</mark>{t.depois}</p>
+    <p class="motivo">{g.motivo}</p>
+    <div class="botoes">
+      <button aria-pressed={d === 'sensivel'} onclick={agir(() => decisoes.decidirGrupo(g.chave, 'sensivel'))}>Sensível</button>
+      <button aria-pressed={d === 'nao_sensivel'} onclick={agir(() => decisoes.decidirGrupo(g.chave, 'nao_sensivel'))}>
+        Não sensível
+      </button>
+    </div>
+    {#if g.ocorrencias.length > 1 && d !== 'pendente'}
+      <details>
+        <summary>Decidir ocorrência por ocorrência</summary>
+        <ul>
+          {#each g.ocorrencias as o (o.inicio)}
+            {@const to = trecho(texto, o)}
+            <li>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={decisoes.decisaoDaOcorrencia(o) === 'sensivel'}
+                  onchange={(e) => {
+                    decisoes.decidirOcorrencia(o, e.currentTarget.checked ? 'sensivel' : 'nao_sensivel')
+                    onMudou()
+                  }}
+                />
+                {to.antes}<mark>{to.valor}</mark>{to.depois}
+              </label>
+            </li>
+          {/each}
+        </ul>
+      </details>
+    {/if}
+  </li>
+{/snippet}
+
+<form class="termo" onsubmit={marcarTermo}>
+  <label>
+    Marcar outro texto como sensível
+    <input bind:value={termo} placeholder="ex.: nome da empresa" />
+  </label>
+  <button type="submit" disabled={!termo.trim()}>Marcar</button>
+  {#if resultadoTermo}<p role="status">{resultadoTermo}</p>{/if}
+</form>
+
+{#if pendentes.length}
+  <section aria-labelledby="titulo-pendentes">
+    <h2 id="titulo-pendentes">Precisam da sua decisão ({pendentes.length})</h2>
+    <div class="em-massa">
+      {#each tiposPendentes as tipo (tipo)}
+        <div>
+          {ROTULOS[tipo]} ({contar(tipo)}):
+          <button onclick={agir(() => decisoes.decidirTipo(tipo, 'sensivel'))}>todos sensíveis</button>
+          <button onclick={agir(() => decisoes.decidirTipo(tipo, 'nao_sensivel'))}>nenhum</button>
+        </div>
+      {/each}
+    </div>
+    <ul class="grupos">
+      {#each pendentes as g (g.chave)}{@render item(g)}{/each}
+    </ul>
+  </section>
+{/if}
+
+<section aria-labelledby="titulo-decididos">
+  <h2 id="titulo-decididos">Já decididos ({decididos.length})</h2>
+  <ul class="grupos">
+    {#each decididos as g (g.chave)}{@render item(g)}{/each}
+  </ul>
+</section>
