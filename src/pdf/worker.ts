@@ -17,15 +17,16 @@ function tratar(p: Pedido): Respostas[Pedido['tipo']] {
       const r = SessaoPdf.abrir(p.dados, p.senha)
       if (typeof r === 'string') return { ok: false, falha: r }
       sessao = r
-      return { ok: true, paginas: r.totalPaginas }
+      return { ok: true, paginas: r.totalPaginas, motivoRaster: r.motivoRaster }
     }
     case 'extrair':
       return exigirSessao().extrair()
     case 'renderizar':
       return exigirSessao().renderizar(p.indice, p.escala)
     case 'redigir': {
-      const pdf = exigirSessao().redigir(new Map(p.retangulos), p.paranoico)
-      return { pdf, residuos: verificarResiduos(pdf, p.valores) }
+      const areas = new Map(p.areas)
+      const pdf = exigirSessao().redigir(areas, p.paranoico)
+      return { pdf, residuos: verificarResiduos(pdf, p.valores, areas) }
     }
   }
 }

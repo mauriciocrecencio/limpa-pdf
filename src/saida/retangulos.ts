@@ -51,3 +51,28 @@ export function retangulosDe(
   }
   return resultado
 }
+
+/**
+ * Quads de cada caractere visível dos achados, por página — é o que vai para a
+ * redação. Ao contrário dos retângulos (só para destacar na tela), quads
+ * acompanham texto girado, inclinado ou vertical.
+ */
+export function quadsDe(
+  achados: Achado[],
+  mapa: (PosicaoOrigem | null)[],
+  paginas: PaginaExtraida[],
+): Map<number, Quad[]> {
+  const porIndice = new Map(paginas.map((p) => [p.indice, p]))
+  const resultado = new Map<number, Quad[]>()
+  for (const a of achados) {
+    for (let i = a.inicio; i < a.fim; i++) {
+      const origem = mapa[i]
+      const ch = origem && porIndice.get(origem.pagina)?.caracteres[origem.caractere]
+      if (!origem || !ch?.quad || ch.c.trim() === '') continue
+      const lista = resultado.get(origem.pagina) ?? []
+      lista.push([...ch.quad] as Quad)
+      resultado.set(origem.pagina, lista)
+    }
+  }
+  return resultado
+}

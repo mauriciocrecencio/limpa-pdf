@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest'
 import { classificar } from '../classificador'
 import { paginaDe } from '../testes/paginas-falsas'
 import { normalizar } from '../texto/normalizar'
-import { retangulosDe } from './retangulos'
+import { quadsDe, retangulosDe } from './retangulos'
 
 describe('retangulosDe', () => {
   test('um retângulo por achado em uma linha', () => {
@@ -26,5 +26,24 @@ describe('retangulosDe', () => {
     const { texto, mapa } = normalizar(paginas)
     const r = retangulosDe(classificar(texto), mapa, paginas)
     expect([...r.keys()]).toEqual([3])
+  })
+})
+
+describe('quadsDe', () => {
+  test('um quad por caractere visível, sem espaços', () => {
+    const paginas = [paginaDe(0, ['Nome: Ana Lima, ok'])]
+    const { texto, mapa } = normalizar(paginas)
+    const q = quadsDe(classificar(texto), mapa, paginas)
+    // "Ana Lima" = 7 letras visíveis (o espaço fica de fora)
+    expect(q.get(0)).toHaveLength(7)
+    expect(q.get(0)![0]).toEqual([46, 10, 52, 10, 46, 22, 52, 22])
+  })
+
+  test('devolve cópias (o estado da tela é proxy e não pode ir ao worker)', () => {
+    const paginas = [paginaDe(0, ['CPF 529.982.247-25'])]
+    const { texto, mapa } = normalizar(paginas)
+    const q = quadsDe(classificar(texto), mapa, paginas).get(0)![0]
+    expect(q).not.toBe(paginas[0].caracteres[4].quad)
+    expect(q).toEqual(paginas[0].caracteres[4].quad)
   })
 })

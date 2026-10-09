@@ -1,12 +1,17 @@
 <script lang="ts">
   import type { Analise } from '../analise'
   import type { ClientePdf } from '../pdf/cliente'
-  import { retangulosDe } from '../saida/retangulos'
+  import { quadsDe } from '../saida/retangulos'
   import { gerarTextoLimpo } from '../saida/texto'
   import { baixar, nomeSaida } from './baixar'
 
-  let { analise, cliente, arquivo, versao }: { analise: Analise; cliente: ClientePdf; arquivo: string; versao: number } =
-    $props()
+  let {
+    analise,
+    motivoRaster,
+    cliente,
+    arquivo,
+    versao,
+  }: { analise: Analise; motivoRaster: string | null; cliente: ClientePdf; arquivo: string; versao: number } = $props()
 
   type Estado =
     | { tipo: 'ocioso' }
@@ -38,15 +43,21 @@
 
   async function gerarPdf() {
     estado = { tipo: 'gerando' }
+    const versaoNoInicio = versao
     try {
       const d = analise.decisoes
-      const retangulos = retangulosDe(d.sensiveis(), analise.mapa, analise.paginas)
+      const areas = quadsDe(d.sensiveis(), analise.mapa, analise.paginas)
       const { pdf, residuos } = await cliente.pedir({
         tipo: 'redigir',
-        retangulos: [...retangulos],
-        paranoico,
+        areas: [...areas],
+        paranoico: paranoico || motivoRaster !== null,
         valores: d.valoresParaVerificar(),
       })
+      // Decisão mudou enquanto o worker trabalhava: esse PDF não reflete mais a tela.
+      if (versao !== versaoNoInicio) {
+        estado = { tipo: 'erro', mensagem: 'as decisões mudaram durante a geração; gere o PDF de novo' }
+        return
+      }
       if (residuos.length) {
         estado = { tipo: 'residuos', valores: residuos, pdf }
         return
@@ -82,16 +93,25 @@
       {estado.tipo === 'gerando' ? 'Gerando…' : 'Baixar PDF limpo'}
     </button>
     <label title="Cada página vira imagem: nenhum texto sobra, mas o arquivo fica maior e o texto deixa de ser selecionável.">
-      <input type="checkbox" bind:checked={paranoico} /> Modo paranoico
+      <input
+        type="checkbox"
+        checked={paranoico || motivoRaster !== null}
+        disabled={motivoRaster !== null}
+        onchange={(e) => (paranoico = e.currentTarget.checked)}
+      /> Modo paranoico
     </label>
   </div>
+  {#if motivoRaster}
+    <p class="aviso">O PDF limpo vai sair como imagem porque {motivoRaster}: assim nada escondido passa.</p>
+  {/if}
 
   {#if estado.tipo === 'ok'}
     <p class="ok" role="status">PDF verificado: nenhum dado marcado sobrou no arquivo.</p>
   {:else if estado.tipo === 'residuos'}
     {@const pdf = estado.pdf}
     <div class="erro" role="alert">
-      <p>Atenção: depois da remoção, ainda encontramos no PDF: {estado.valores.join(', ')}.</p>
+      <p>Atenção: depois da remoção, ainda encontramos no PDF: {estado.valores.join('; ')}.</p>
+      <p>Tente gerar de novo com o <strong>modo paranoico</strong>, que transforma as páginas em imagem.</p>
       <button onclick={() => baixar(pdf, nomeSaida(arquivo, 'pdf', 'nao-verificado'), 'application/pdf')}>
         Baixar mesmo assim (não verificado)
       </button>

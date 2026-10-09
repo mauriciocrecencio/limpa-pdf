@@ -1,14 +1,14 @@
-import type { PaginaExtraida, Retangulo } from '../tipos'
+import type { PaginaExtraida, Quad } from '../tipos'
 import type { FalhaAbertura } from './motor'
 
 export type Pedido =
   | { tipo: 'abrir'; dados: Uint8Array; senha?: string }
   | { tipo: 'extrair' }
   | { tipo: 'renderizar'; indice: number; escala: number }
-  | { tipo: 'redigir'; retangulos: [number, Retangulo[]][]; paranoico: boolean; valores: string[] }
+  | { tipo: 'redigir'; areas: [number, Quad[]][]; paranoico: boolean; valores: string[] }
 
 export interface Respostas {
-  abrir: { ok: true; paginas: number } | { ok: false; falha: FalhaAbertura }
+  abrir: { ok: true; paginas: number; motivoRaster: string | null } | { ok: false; falha: FalhaAbertura }
   extrair: PaginaExtraida[]
   renderizar: Uint8Array
   redigir: { pdf: Uint8Array; residuos: string[] }

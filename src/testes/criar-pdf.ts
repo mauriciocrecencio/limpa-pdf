@@ -32,3 +32,24 @@ export function criarPdf(op: OpcoesPdf): Uint8Array {
   const opcoes = op.senha ? `encrypt=aes-256,user-password=${op.senha},owner-password=${op.senha}` : ''
   return doc.saveToBuffer(opcoes).asUint8Array().slice()
 }
+
+export interface OpcoesBruto {
+  rotate?: number
+  crop?: [number, number, number, number]
+  fonte?: string
+  /** Mexe no documento e no objeto da página antes de salvar (miniaturas, camadas, marcadores...). */
+  ajustar?: (doc: mupdf.PDFDocument, pagina: mupdf.PDFObject) => void
+}
+
+/** PDF de uma página com conteúdo escrito à mão (operadores PDF), fonte /F1. */
+export function pdfBruto(conteudo: string, op: OpcoesBruto = {}): Uint8Array {
+  const doc = new mupdf.PDFDocument()
+  const fonte = doc.addSimpleFont(new mupdf.Font(op.fonte ?? 'Helvetica'))
+  const recursos = doc.addObject({ Font: { F1: fonte } })
+  const rotate = (op.rotate ?? 0) as 0 | 90 | 180 | 270
+  doc.insertPage(-1, doc.addPage([0, 0, 595, 842], rotate, recursos, Buffer.from(conteudo, 'latin1')))
+  const pagina = doc.findPage(0)
+  if (op.crop) pagina.put('CropBox', op.crop)
+  op.ajustar?.(doc, pagina)
+  return doc.saveToBuffer('').asUint8Array().slice()
+}
