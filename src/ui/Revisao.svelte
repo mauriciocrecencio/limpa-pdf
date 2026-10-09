@@ -8,10 +8,12 @@
 
   let {
     analise,
+    motivoRaster,
     cliente,
     arquivo,
     onRecomecar,
-  }: { analise: Analise; cliente: ClientePdf; arquivo: string; onRecomecar: () => void } = $props()
+  }: { analise: Analise; motivoRaster: string | null; cliente: ClientePdf; arquivo: string; onRecomecar: () => void } =
+    $props()
 
   // Decisoes é uma classe mutável; `versao` avisa o Svelte que algo mudou.
   let versao = $state(0)
@@ -51,7 +53,15 @@
         O conteúdo delas vai para o PDF final como está.
       </p>
     {/if}
-    <Saida {analise} {cliente} {arquivo} {versao} />
+    {#if analise.parciais.length}
+      <p class="aviso" role="alert">
+        {analise.parciais.length === 1 ? 'A página' : 'As páginas'}
+        {analise.parciais.map((i) => i + 1).join(', ')}
+        {analise.parciais.length === 1 ? 'tem' : 'têm'} trechos que não deu para ler (fonte sem mapeamento de texto).
+        Esses trechos <strong>não foram verificados</strong>; confira na imagem ou use o modo paranoico.
+      </p>
+    {/if}
+    <Saida {analise} {motivoRaster} {cliente} {arquivo} {versao} />
     <ListaAchados decisoes={analise.decisoes} texto={analise.texto} {versao} onMudou={mudou} />
   </aside>
 </div>

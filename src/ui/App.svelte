@@ -9,7 +9,7 @@
     | { nome: 'inicio'; erro?: string }
     | { nome: 'processando' }
     | { nome: 'senha'; dados: Uint8Array; errada: boolean }
-    | { nome: 'revisao'; analise: Analise }
+    | { nome: 'revisao'; analise: Analise; motivoRaster: string | null }
 
   const AVISO_TAMANHO = 100 * 1024 * 1024
   const AVISO_PAGINAS = 500
@@ -53,7 +53,7 @@
         }
         return
       }
-      etapa = { nome: 'revisao', analise: resultado }
+      etapa = { nome: 'revisao', analise: resultado, motivoRaster: r.motivoRaster }
     } catch (e) {
       etapa = { nome: 'inicio', erro: `Erro ao processar o PDF: ${e instanceof Error ? e.message : e}` }
     }
@@ -77,7 +77,7 @@
     <Senha {arquivo} errada={etapa.errada} onSenha={(s) => abrir(dados, s)} onCancelar={() => (etapa = { nome: 'inicio' })} />
   {:else}
     {#if aviso}<p class="aviso">{aviso}</p>{/if}
-    <Revisao analise={etapa.analise} {cliente} {arquivo} onRecomecar={() => (etapa = { nome: 'inicio' })} />
+    <Revisao analise={etapa.analise} motivoRaster={etapa.motivoRaster} {cliente} {arquivo} onRecomecar={() => (etapa = { nome: 'inicio' })} />
   {/if}
 </main>
 

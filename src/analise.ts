@@ -8,6 +8,8 @@ export interface Analise extends TextoNormalizado {
   decisoes: Decisoes
   /** Índices (base 0) das páginas que não deu para verificar: imagem ou texto ilegível. */
   naoVerificadas: number[]
+  /** Páginas de texto com algum caractere sem mapeamento (U+FFFD): o que não deu para ler não foi verificado. */
+  parciais: number[]
 }
 
 /** 'escaneado' quando nenhuma página tem texto aproveitável. */
@@ -20,5 +22,6 @@ export function analisar(paginas: PaginaExtraida[]): Analise | 'escaneado' {
     mapa,
     decisoes: new Decisoes(classificar(texto), texto),
     naoVerificadas: paginas.filter((p) => p.status !== 'texto').map((p) => p.indice),
+    parciais: paginas.filter((p) => p.status === 'texto' && p.caracteres.some((c) => c.c === '\ufffd')).map((p) => p.indice),
   }
 }

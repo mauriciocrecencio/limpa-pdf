@@ -75,8 +75,10 @@ export class Decisoes {
   }
 
   /**
-   * Marca como sensível toda ocorrência de `termo` (sem diferenciar caixa e acento)
-   * que não esteja dentro de um achado já existente. Devolve quantas marcou.
+   * Marca como sensível toda ocorrência de `termo` como palavra inteira (sem
+   * diferenciar caixa e acento). Se a ocorrência cai sobre um achado existente
+   * que não ia ser removido, esse achado passa a ser removido. Devolve quantas
+   * ocorrências passaram a ser removidas.
    */
   adicionarTermo(termo: string): number {
     const alvo = semAcentoMinusculo(termo.trim())
@@ -89,12 +91,20 @@ export class Decisoes {
         return r.length === 1 ? r : c
       })
       .join('')
-    const ocupados = [...this.porGrupo.values()].flatMap((g) => g.ocorrencias)
+    const letraOuDigito = (c: string | undefined) => c !== undefined && /[\p{L}\d]/u.test(c)
+    const existentes = [...this.porGrupo.values()].flatMap((g) => g.ocorrencias)
     let marcados = 0
-    for (let i = base.indexOf(alvo); i !== -1; i = base.indexOf(alvo, i + alvo.length)) {
+    for (let i = base.indexOf(alvo); i !== -1; i = base.indexOf(alvo, i + 1)) {
       const fim = i + alvo.length
-      if (ocupados.some((o) => i < o.fim && fim > o.inicio)) continue
-      this.incluir({
+      if (letraOuDigito(base[i - 1]) || letraOuDigito(base[fim])) continue
+      const sobrepostos = existentes.filter((o) => i < o.fim && fim > o.inicio)
+      if (sobrepostos.length) {
+        const aRemover = sobrepostos.filter((o) => this.decisaoDaOcorrencia(o) !== 'sensivel')
+        for (const o of aRemover) this.decidirOcorrencia(o, 'sensivel')
+        marcados += aRemover.length
+        continue
+      }
+      const novo: Achado = {
         tipo: 'MANUAL',
         valor: this.texto.slice(i, fim),
         valorNormalizado: alvo,
@@ -102,7 +112,9 @@ export class Decisoes {
         fim,
         confianca: 'certo',
         motivo: 'marcado manualmente',
-      })
+      }
+      this.incluir(novo)
+      existentes.push(novo)
       marcados++
     }
     return marcados

@@ -14,11 +14,17 @@ const CSP = [
   "base-uri 'none'",
 ].join('; ')
 
+// A meta tag só vale para a página; o Web Worker (onde ficam os bytes do PDF)
+// segue o cabeçalho HTTP da própria resposta. Por isso o build também gera
+// `_headers` (formato aceito por Cloudflare Pages e Netlify) e o preview envia o cabeçalho.
 const csp = (): Plugin => ({
   name: 'csp',
   apply: 'build',
   transformIndexHtml: (html) =>
     html.replace('<head>', `<head>\n    <meta http-equiv="Content-Security-Policy" content="${CSP}" />`),
+  generateBundle() {
+    this.emitFile({ type: 'asset', fileName: '_headers', source: `/*\n  Content-Security-Policy: ${CSP}\n` })
+  },
 })
 
 export default defineConfig({
@@ -27,4 +33,5 @@ export default defineConfig({
   optimizeDeps: { exclude: ['mupdf'] },
   build: { target: 'esnext' },
   worker: { format: 'es' },
+  preview: { headers: { 'Content-Security-Policy': CSP } },
 })

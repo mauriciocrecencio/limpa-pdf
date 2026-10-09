@@ -23,3 +23,10 @@ test('a página publicada traz CSP que bloqueia outras origens', async ({ page }
   expect(csp).toContain("connect-src 'self'")
   expect(csp).toContain("default-src 'self'")
 })
+
+test('o worker do PDF também recebe a CSP (cabeçalho HTTP)', async ({ page }) => {
+  const resposta = page.waitForResponse((r) => /\/assets\/worker-.*\.js$/.test(r.url()))
+  await page.goto('/')
+  const csp = (await resposta).headers()['content-security-policy']
+  expect(csp).toContain("connect-src 'self'")
+})

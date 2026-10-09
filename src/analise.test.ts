@@ -12,4 +12,11 @@ describe('analisar', () => {
     expect(r.naoVerificadas).toEqual([1])
     expect(r.decisoes.sensiveis().map((a) => a.tipo)).toEqual(['CPF'])
   })
+
+  test('página com algum caractere ilegível é listada como parcialmente verificada', () => {
+    const r = analisar([paginaDe(0, ['CPF 529.982.247-25']), paginaDe(1, ['Nome: \ufffd\ufffd\ufffd, ok texto normal aqui'])])
+    if (r === 'escaneado') throw new Error('não devia ser escaneado')
+    expect(r.parciais).toEqual([1])
+    expect(r.naoVerificadas).toEqual([])
+  })
 })

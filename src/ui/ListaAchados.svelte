@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Decisoes, Grupo } from '../decisoes'
-  import type { TipoDado } from '../tipos'
+  import type { Achado, TipoDado } from '../tipos'
   import { ROTULOS } from './rotulos'
   import { trecho } from './trecho'
 
@@ -35,10 +35,13 @@
     onMudou()
   }
   const contar = (tipo: TipoDado) => pendentes.filter((g) => g.tipo === tipo).length
+  // Recebem `versao` só para que o Svelte refaça a leitura quando algo mudar.
+  const decisaoDe = (g: Grupo, _versao: number) => decisoes.decisaoDoGrupo(g.chave)
+  const removida = (o: Achado, _versao: number) => decisoes.decisaoDaOcorrencia(o) === 'sensivel'
 </script>
 
-{#snippet item(g: Grupo)}
-  {@const d = decisoes.decisaoDoGrupo(g.chave)}
+{#snippet item(g: Grupo, v: number)}
+  {@const d = decisaoDe(g, v)}
   {@const t = trecho(texto, g.ocorrencias[0])}
   <li class="grupo {d}" data-valor={g.ocorrencias[0].valor}>
     <div class="cabeca">
@@ -64,7 +67,7 @@
               <label>
                 <input
                   type="checkbox"
-                  checked={decisoes.decisaoDaOcorrencia(o) === 'sensivel'}
+                  checked={removida(o, v)}
                   onchange={(e) => {
                     decisoes.decidirOcorrencia(o, e.currentTarget.checked ? 'sensivel' : 'nao_sensivel')
                     onMudou()
@@ -102,7 +105,7 @@
       {/each}
     </div>
     <ul class="grupos">
-      {#each pendentes as g (g.chave)}{@render item(g)}{/each}
+      {#each pendentes as g (g.chave)}{@render item(g, versao)}{/each}
     </ul>
   </section>
 {/if}
@@ -110,6 +113,6 @@
 <section aria-labelledby="titulo-decididos">
   <h2 id="titulo-decididos">Já decididos ({decididos.length})</h2>
   <ul class="grupos">
-    {#each decididos as g (g.chave)}{@render item(g)}{/each}
+    {#each decididos as g (g.chave)}{@render item(g, versao)}{/each}
   </ul>
 </section>

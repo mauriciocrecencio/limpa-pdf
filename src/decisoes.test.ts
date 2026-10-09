@@ -68,8 +68,22 @@ describe('Decisoes', () => {
     expect(d.decisaoDoGrupo(g.chave)).toBe('sensivel')
   })
 
-  test('termo manual não duplica trecho já detectado', () => {
+  test('termo manual sobre trecho já sensível não duplica', () => {
     expect(criar().adicionarTermo('Ana Souza')).toBe(0)
+  })
+
+  test('termo manual sobre achado marcado como não sensível passa a remover', () => {
+    const d = criar()
+    d.decidirGrupo('NOME:PAULO LIMA', 'nao_sensivel')
+    expect(d.adicionarTermo('Paulo')).toBe(2)
+    expect(d.sensiveis().filter((a) => a.valor === 'Paulo Lima')).toHaveLength(2)
+  })
+
+  test('termo manual só casa palavra inteira', () => {
+    const texto = 'banana com Mariana e Ana'
+    const d = new Decisoes([], texto)
+    expect(d.adicionarTermo('ana')).toBe(1)
+    expect(d.sensiveis().map((a) => a.inicio)).toEqual([21])
   })
 
   test('chaveDe', () => {
