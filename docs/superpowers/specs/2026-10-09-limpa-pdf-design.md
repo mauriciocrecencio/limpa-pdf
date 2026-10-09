@@ -65,9 +65,10 @@ interface Achado {
 
 ### Regra de confiança
 
-- **Certo:** formato + dígito verificador conferem (CPF, CNPJ, PIS, título de eleitor, CNH, cartão via Luhn); e-mail e telefone bem formados; CEP precedido de "CEP"; nome com contexto forte ("Nome:", "Requerente:", "Sr./Sra.", seguido de ", CPF", "portador(a) do").
-- **Dúvida:** formato bate mas verificador falha; sequências numéricas que podem ser RG, conta ou agência; datas (podem ser de nascimento ou não); nomes do dicionário sem contexto forte.
-- **Descartado:** sequências triviais (`111.111.111-11`, `000...`).
+- **Certo:** formato + dígito verificador conferem (CPF, CNPJ numérico e alfanumérico, PIS, cartão via Luhn; título de eleitor quando há "título/eleitor" por perto); e-mail; telefone com DDD; CEP precedido de "CEP"; CNH e RG precedidos da palavra ("CNH", "RG", "identidade"); data precedida de "nascimento"; nome com contexto forte ("Nome:", "Requerente:", "Sr./Sra.", ou seguido de ", brasileiro", "CPF", "portador(a)").
+- **Dúvida:** formato bate mas verificador falha; RG no formato `00.000.000-0` sem contexto; agência/conta; telefone sem DDD; CEP formatado sem a palavra; demais datas; UUID sem "PIX/chave"; nome + sobrenome do dicionário sem contexto.
+- **Descartado:** sequências triviais (`111.111.111-11`, `000...`); 11 dígitos sem máscara que não são CPF válido; um primeiro nome sozinho sem contexto (ruído demais: "Rosa", "Clara").
+- **CNH** não tem verificador confiável publicado e colide com CPF (11 dígitos): só é detectada pelo contexto.
 
 Quando dois achados se sobrepõem, vence o de maior confiança; empate → o mais longo.
 
@@ -87,12 +88,14 @@ O texto extraído é normalizado (quebras de linha, hifenização e espaçamento
 3. **Revisão** (duas colunas):
    - Esquerda: páginas renderizadas com destaques (vermelho = será apagado; amarelo = dúvida pendente).
    - Direita: lista agrupada por tipo. Dúvidas no topo, cada uma com valor, trecho de contexto e botões **Sensível / Não sensível**. A decisão vale para todas as ocorrências do mesmo `valorNormalizado`; o grupo pode ser expandido para decidir por ocorrência.
-   - Selecionar texto na página → "Marcar como sensível" (escolhe o tipo; padrão `MANUAL`).
+   - Campo "Marcar outro texto como sensível": a pessoa digita um termo e todas as ocorrências (sem diferenciar caixa e acento) viram achados `MANUAL` sensíveis. Mais simples e mais útil que selecionar com o mouse sobre a imagem da página.
+   - Botões em massa por tipo ("todas as datas: sensíveis / nenhuma").
 4. **Saída** (habilitada só sem dúvidas pendentes):
    - **Texto:** .txt e botão copiar. Cada valor sensível vira `[TIPO_n]`; o mesmo valor normalizado recebe sempre o mesmo número.
-   - **PDF limpo:** anotações de redação do MuPDF sobre os retângulos marcados → aplicar redações (remove texto, imagens e vetores sob a área, desenha tarja preta) → limpar metadados (Info, XMP), anexos, anotações/comentários e campos de formulário → salvar com garbage collection completa (sem revisões incrementais antigas).
+   - **PDF limpo:** anotações de redação do MuPDF sobre os retângulos marcados → aplicar redações (remove texto, imagens e vetores sob a área, desenha tarja preta). A área aplicada é a faixa central (40% da altura) da caixa dos caracteres: o MuPDF apaga todo glifo que encosta na área, e as caixas dos caracteres invadem as linhas vizinhas em texto com entrelinha apertada → limpar metadados (Info, XMP), anexos, anotações/comentários e campos de formulário → salvar com garbage collection completa (sem revisões incrementais antigas).
    - **Modo paranoico (opcional):** rasteriza cada página do PDF já redigido e monta um PDF só de imagens.
-5. **Verificação pós-redação:** reabre o PDF gerado, extrai o texto, roda os detectores e busca cada valor marcado (texto extraído e bytes crus descomprimidos). Se algo sobreviveu, avisa e não marca o download como limpo.
+5. **Verificação pós-redação:** reabre o PDF gerado e busca cada valor que devia ter sumido no texto extraído (com e sem espaços) e nos bytes descomprimidos. Só entram na busca os valores de grupos com todas as ocorrências sensíveis (se a pessoa manteve uma, o valor aparece de propósito). Se algo sobreviveu, avisa e oferece o download como "nao-verificado".
+6. **PDF com senha:** a pessoa digita a senha; o PDF limpo sai sem senha.
 
 Nada é persistido. Fechar a aba descarta tudo.
 
@@ -114,7 +117,7 @@ Nada é persistido. Fechar a aba descarta tudo.
 - **Classificador:** sobreposição e agrupamento por valor normalizado.
 - **Normalização:** CPF quebrado entre linhas e texto espaçado voltam ao retângulo certo.
 - **Ponta a ponta (Playwright):** PDFs de teste gerados com dados falsos (CPFs válidos inventados) passam pelo fluxo completo; o PDF final não contém nenhum valor marcado (texto extraído e bytes crus); o .txt não contém nenhum valor marcado.
-- **Privacidade (Playwright):** nenhuma requisição de rede após o carregamento inicial.
+- **Privacidade (Playwright):** nenhuma requisição de rede após o carregamento inicial. O build injeta uma Content-Security-Policy (`connect-src 'self'`) que impede o navegador de falar com outras origens.
 
 ## 7. Fora da v1
 
