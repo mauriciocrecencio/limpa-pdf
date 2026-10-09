@@ -1,18 +1,45 @@
 <script lang="ts">
+  import { chaveDe, type Decisoes } from '../decisoes'
   import type { ClientePdf } from '../pdf/cliente'
-  import type { PaginaExtraida, Retangulo } from '../tipos'
+  import type { Achado, PaginaExtraida, Retangulo } from '../tipos'
+  import CamadaTexto from './CamadaTexto.svelte'
+  import type { ConteudoPopup } from './popup'
+  import PopupPagina from './PopupPagina.svelte'
 
   const ESCALA = 1.5
+  /** Tempo para o mouse sair do destaque e chegar ao pop-up sem ele sumir. */
+  const ATRASO_FECHAR = 300
 
   let {
     cliente,
     pagina,
     sensivel,
     pendente,
-  }: { cliente: ClientePdf; pagina: PaginaExtraida; sensivel: Retangulo[]; pendente: Retangulo[] } = $props()
+    indices,
+    texto,
+    decisoes,
+    versao,
+    onMudou,
+  }: {
+    cliente: ClientePdf
+    pagina: PaginaExtraida
+    sensivel: Retangulo[]
+    pendente: Retangulo[]
+    indices: Map<number, number>
+    texto: string
+    decisoes: Decisoes
+    versao: number
+    onMudou: () => void
+  } = $props()
 
   let elemento: HTMLElement
   let imagem = $state<string | null>(null)
+
+  type Aberto =
+    | { tipo: 'selecao'; inicio: number; fim: number; x: number; y: number }
+    | { tipo: 'achado'; achado: Achado; x: number; y: number }
+  let aberto = $state<Aberto | null>(null)
+  let timerFechar: ReturnType<typeof setTimeout> | undefined
 
   // Só renderiza a página quando ela aparece na tela.
   $effect(() => {
@@ -34,11 +61,77 @@
   const estilo = ([x0, y0, x1, y1]: Retangulo) =>
     `left:${(x0 / pagina.largura) * 100}%;top:${(y0 / pagina.altura) * 100}%;` +
     `width:${((x1 - x0) / pagina.largura) * 100}%;height:${((y1 - y0) / pagina.altura) * 100}%`
+
+  const posicao = (e: MouseEvent) => {
+    const r = elemento.getBoundingClientRect()
+    return { x: e.clientX - r.left + 8, y: e.clientY - r.top + 14 }
+  }
+
+  const conteudo = $derived.by((): ConteudoPopup | null => {
+    void versao
+    if (!aberto) return null
+    if (aberto.tipo === 'selecao') {
+      return { tipo: 'selecao', inicio: aberto.inicio, fim: aberto.fim, texto: texto.slice(aberto.inicio, aberto.fim).replace(/\s+/g, ' ').trim() }
+    }
+    return { tipo: 'achado', achado: aberto.achado, decisao: decisoes.decisaoDoGrupo(chaveDe(aberto.achado)) }
+  })
+
+  function fechar() {
+    clearTimeout(timerFechar)
+    aberto = null
+  }
+  const fecharDepois = () => {
+    clearTimeout(timerFechar)
+    timerFechar = setTimeout(() => {
+      if (aberto?.tipo === 'achado') aberto = null
+    }, ATRASO_FECHAR)
+  }
+
+  function selecionou(inicio: number, fim: number, e: MouseEvent) {
+    clearTimeout(timerFechar)
+    aberto = { tipo: 'selecao', inicio, fim, ...posicao(e) }
+  }
+
+  function passou(indice: number | null, e: MouseEvent) {
+    if (aberto?.tipo === 'selecao') return
+    const achado = indice === null ? undefined : decisoes.ocorrenciaEm(indice)
+    if (!achado) return fecharDepois()
+    clearTimeout(timerFechar)
+    if (aberto?.tipo !== 'achado' || aberto.achado !== achado) aberto = { tipo: 'achado', achado, ...posicao(e) }
+  }
+
+  function agir(f: () => void) {
+    f()
+    onMudou()
+  }
+
+  function marcar(f: () => void) {
+    agir(f)
+    window.getSelection()?.removeAllRanges()
+    fechar()
+  }
 </script>
+
+<svelte:window onmousedown={() => aberto?.tipo === 'selecao' && fechar()} />
 
 <figure class="pagina" bind:this={elemento} style="aspect-ratio:{pagina.largura}/{pagina.altura}">
   {#if imagem}<img src={imagem} alt="Página {pagina.indice + 1}" />{/if}
   {#each sensivel as r, i (i)}<span class="destaque sensivel" style={estilo(r)}></span>{/each}
   {#each pendente as r, i (i)}<span class="destaque pendente" style={estilo(r)}></span>{/each}
+  <CamadaTexto {pagina} {indices} onSelecao={selecionou} onHover={passou} />
+  {#if aberto && conteudo}
+    {@const a = aberto}
+    <PopupPagina
+      {conteudo}
+      x={a.x}
+      y={a.y}
+      onMarcarTrecho={() => a.tipo === 'selecao' && marcar(() => decisoes.adicionarTrecho(a.inicio, a.fim))}
+      onMarcarTodas={() => conteudo.tipo === 'selecao' && marcar(() => decisoes.adicionarTermo(conteudo.texto))}
+      onDecidir={(d) => a.tipo === 'achado' && agir(() => decisoes.decidirGrupo(chaveDe(a.achado), d))}
+      onFechar={fechar}
+      onEntrar={() => clearTimeout(timerFechar)}
+      onSair={() => a.tipo === 'achado' && fecharDepois()}
+    />
+  {/if}
   {#if pagina.status !== 'texto'}<figcaption class="aviso">Página não verificada</figcaption>{/if}
 </figure>

@@ -92,32 +92,55 @@ export class Decisoes {
       })
       .join('')
     const letraOuDigito = (c: string | undefined) => c !== undefined && /[\p{L}\d]/u.test(c)
-    const existentes = [...this.porGrupo.values()].flatMap((g) => g.ocorrencias)
     let marcados = 0
     for (let i = base.indexOf(alvo); i !== -1; i = base.indexOf(alvo, i + 1)) {
       const fim = i + alvo.length
       if (letraOuDigito(base[i - 1]) || letraOuDigito(base[fim])) continue
-      const sobrepostos = existentes.filter((o) => i < o.fim && fim > o.inicio)
-      if (sobrepostos.length) {
-        const aRemover = sobrepostos.filter((o) => this.decisaoDaOcorrencia(o) !== 'sensivel')
-        for (const o of aRemover) this.decidirOcorrencia(o, 'sensivel')
-        marcados += aRemover.length
-        continue
-      }
-      const novo: Achado = {
-        tipo: 'MANUAL',
-        valor: this.texto.slice(i, fim),
-        valorNormalizado: alvo,
-        inicio: i,
-        fim,
-        confianca: 'certo',
-        motivo: 'marcado manualmente',
-      }
-      this.incluir(novo)
-      existentes.push(novo)
-      marcados++
+      marcados += this.marcar(i, fim, alvo)
     }
     return marcados
+  }
+
+  /**
+   * Marca exatamente o trecho [inicio, fim) — o que a pessoa selecionou na
+   * página. Espaços nas pontas são descartados. Devolve quantas ocorrências
+   * passaram a ser removidas.
+   */
+  adicionarTrecho(inicio: number, fim: number): number {
+    while (inicio < fim && /\s/.test(this.texto[inicio])) inicio++
+    while (fim > inicio && /\s/.test(this.texto[fim - 1])) fim--
+    if (inicio >= fim) return 0
+    return this.marcar(inicio, fim, semAcentoMinusculo(this.texto.slice(inicio, fim).replace(/\s+/g, ' ')))
+  }
+
+  /** Se o trecho cai sobre achados existentes, eles passam a ser removidos; senão vira achado manual. */
+  private marcar(inicio: number, fim: number, valorNormalizado: string): number {
+    const existentes = [...this.porGrupo.values()].flatMap((g) => g.ocorrencias)
+    const sobrepostos = existentes.filter((o) => inicio < o.fim && fim > o.inicio)
+    if (sobrepostos.length) {
+      const aRemover = sobrepostos.filter((o) => this.decisaoDaOcorrencia(o) !== 'sensivel')
+      for (const o of aRemover) this.decidirOcorrencia(o, 'sensivel')
+      return aRemover.length
+    }
+    this.incluir({
+      tipo: 'MANUAL',
+      valor: this.texto.slice(inicio, fim),
+      valorNormalizado,
+      inicio,
+      fim,
+      confianca: 'certo',
+      motivo: 'marcado manualmente',
+    })
+    return 1
+  }
+
+  /** Achado que cobre a posição `indice` do texto, se houver. */
+  ocorrenciaEm(indice: number): Achado | undefined {
+    for (const g of this.porGrupo.values()) {
+      const o = g.ocorrencias.find((a) => a.inicio <= indice && indice < a.fim)
+      if (o) return o
+    }
+    return undefined
   }
 
   pendentes(): number {

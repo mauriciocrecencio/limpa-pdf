@@ -1,0 +1,49 @@
+import { expect, test } from '@playwright/test'
+import { abrirSite, baixarArquivo, CONTRATO, enviarPdf, grupo, passarMouse, selecionarNaPagina } from './ajuda'
+
+test('selecionar texto na página e marcar como sensível', async ({ page }) => {
+  await abrirSite(page)
+  await enviarPdf(page, CONTRATO)
+  await expect(page.locator('.camada-texto [data-i]').first()).toBeAttached()
+
+  await selecionarNaPagina(page, 'Reuniao')
+  const popup = page.getByRole('dialog', { name: 'Trecho selecionado' })
+  await popup.getByRole('button', { name: 'Marcar como sensível' }).click()
+  await expect(popup).toHaveCount(0)
+  await expect(grupo(page, 'Reuniao')).toBeVisible()
+
+  await grupo(page, 'Paulo Lima').getByRole('button', { name: 'Sensível', exact: true }).click()
+  await grupo(page, '10/09/2025').getByRole('button', { name: 'Não sensível' }).click()
+  const txt = (await baixarArquivo(page, 'Baixar texto')).toString('utf8')
+  expect(txt).toContain('[DADO_1] com [NOME_2]')
+})
+
+test('marcar todas as ocorrências a partir da seleção', async ({ page }) => {
+  await abrirSite(page)
+  await enviarPdf(page, CONTRATO)
+  await selecionarNaPagina(page, 'pagina')
+  await page.getByRole('dialog', { name: 'Trecho selecionado' }).getByRole('button', { name: 'Marcar todas as ocorrências' }).click()
+  await expect(grupo(page, 'pagina')).toBeVisible()
+})
+
+test('passar o mouse sobre um destaque permite decidir ali', async ({ page }) => {
+  await abrirSite(page)
+  await enviarPdf(page, CONTRATO)
+  await expect(page.locator('.camada-texto [data-i]').first()).toBeAttached()
+
+  await passarMouse(page, 'Paulo Lima')
+  const popup = page.getByRole('dialog', { name: /Nome/ })
+  await expect(popup).toContainText('Paulo Lima')
+  await popup.getByRole('button', { name: 'Não sensível' }).click()
+  await expect(grupo(page, 'Paulo Lima').getByRole('button', { name: 'Não sensível' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(popup.getByRole('button', { name: 'Não sensível' })).toHaveAttribute('aria-pressed', 'true')
+})
+
+test('Esc fecha o pop-up de seleção', async ({ page }) => {
+  await abrirSite(page)
+  await enviarPdf(page, CONTRATO)
+  await selecionarNaPagina(page, 'Reuniao')
+  await expect(page.getByRole('dialog', { name: 'Trecho selecionado' })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog', { name: 'Trecho selecionado' })).toHaveCount(0)
+})

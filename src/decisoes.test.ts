@@ -86,6 +86,41 @@ describe('Decisoes', () => {
     expect(d.sensiveis().map((a) => a.inicio)).toEqual([21])
   })
 
+  test('trecho selecionado vira achado manual sensível exatamente naquele intervalo', () => {
+    const d = criar()
+    const inicio = TEXTO.indexOf('Reunião')
+    expect(d.adicionarTrecho(inicio, inicio + 'Reunião'.length)).toBe(1)
+    const manual = d.sensiveis().filter((a) => a.tipo === 'MANUAL')
+    expect(manual.map((a) => [a.valor, a.inicio])).toEqual([['Reunião', inicio]])
+  })
+
+  test('trecho sobre achado não sensível passa a remover só ele', () => {
+    const d = criar()
+    d.decidirGrupo('NOME:PAULO LIMA', 'nao_sensivel')
+    const inicio = TEXTO.indexOf('Paulo Lima')
+    expect(d.adicionarTrecho(inicio + 2, inicio + 5)).toBe(1)
+    expect(d.sensiveis().filter((a) => a.valor === 'Paulo Lima').map((a) => a.inicio)).toEqual([inicio])
+  })
+
+  test('trecho só de espaços é ignorado', () => {
+    const i = TEXTO.indexOf(' Testemunha')
+    expect(criar().adicionarTrecho(i, i + 1)).toBe(0)
+  })
+
+  test('espaços nas pontas da seleção são descartados', () => {
+    const d = criar()
+    const inicio = TEXTO.indexOf(' Reunião')
+    d.adicionarTrecho(inicio, inicio + ' Reunião '.length)
+    expect(d.sensiveis().filter((a) => a.tipo === 'MANUAL').map((a) => a.valor)).toEqual(['Reunião'])
+  })
+
+  test('ocorrenciaEm acha o achado que cobre a posição', () => {
+    const d = criar()
+    const i = TEXTO.indexOf('529')
+    expect(d.ocorrenciaEm(i + 3)?.valor).toBe('529.982.247-25')
+    expect(d.ocorrenciaEm(0)).toBeUndefined()
+  })
+
   test('chaveDe', () => {
     expect(chaveDe({ tipo: 'CPF', valorNormalizado: '1' })).toBe('CPF:1')
   })

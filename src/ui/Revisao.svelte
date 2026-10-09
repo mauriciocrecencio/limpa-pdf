@@ -2,6 +2,7 @@
   import type { Analise } from '../analise'
   import type { ClientePdf } from '../pdf/cliente'
   import { retangulosDe } from '../saida/retangulos'
+  import { indicesPorPagina } from '../texto/indice'
   import ListaAchados from './ListaAchados.svelte'
   import PaginaVisual from './PaginaVisual.svelte'
   import Saida from './Saida.svelte'
@@ -18,6 +19,9 @@
   // Decisoes é uma classe mutável; `versao` avisa o Svelte que algo mudou.
   let versao = $state(0)
   const mudou = () => versao++
+
+  const indices = $derived(indicesPorPagina(analise.mapa))
+  const SEM_INDICES = new Map<number, number>()
 
   const destaques = $derived.by(() => {
     void versao
@@ -39,6 +43,11 @@
         {pagina}
         sensivel={destaques.sensivel.get(pagina.indice) ?? []}
         pendente={destaques.pendente.get(pagina.indice) ?? []}
+        indices={indices.get(pagina.indice) ?? SEM_INDICES}
+        texto={analise.texto}
+        decisoes={analise.decisoes}
+        {versao}
+        onMudou={mudou}
       />
     {/each}
   </section>
