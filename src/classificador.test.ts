@@ -47,6 +47,17 @@ describe('classificar', () => {
       ['DATA_NASCIMENTO', '10/09/2025', 'duvida'],
     ])
   })
+  test('UUID, coordenadas e IP no mesmo texto', () => {
+    const texto =
+      'Pedido 3f2a9c1e-8b4d-4e6f-9a7b-1c2d3e4f5a6b. ' +
+      'Localização: latitude -10.12345678901234 e longitude -50.98765432109876. IP: 203.0.113.45'
+    expect(classificar(texto).map((a) => [a.tipo, a.valor])).toEqual([
+      ['PIX', '3f2a9c1e-8b4d-4e6f-9a7b-1c2d3e4f5a6b'],
+      ['COORDENADA', '-10.12345678901234'],
+      ['COORDENADA', '-50.98765432109876'],
+      ['IP', '203.0.113.45'],
+    ])
+  })
   test('11 dígitos que são CPF válido não viram telefone', () => {
     expect(classificar('52998224725').map((a) => a.tipo)).toEqual(['CPF'])
   })

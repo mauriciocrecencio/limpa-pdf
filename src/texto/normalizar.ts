@@ -41,7 +41,14 @@ export function normalizar(paginas: PaginaExtraida[]): TextoNormalizado {
       if (cs[i] !== '\n' || cs[i - 1] === '\n' || cs[i + 1] === '\n') continue
       const [a, b] = [cs[i - 1], cs[i + 1]]
       if (/[\d.\/-]/.test(a) && /\d/.test(b)) manter[i] = false
-      else if (a === '-' && /\p{L}/u.test(cs[i - 2] ?? '') && /\p{Ll}/u.test(b)) manter[i] = manter[i - 1] = false
+      else if (a === '-' && /\p{L}/u.test(cs[i - 2] ?? '') && /\p{Ll}/u.test(b)) {
+        // Palavra com dígito antes do hífen é código (UUID, protocolo): o hífen é dele.
+        let k = i - 2
+        while (k >= 0 && /[\p{L}\d]/u.test(cs[k])) k--
+        const codigo = /\d/.test(cs.slice(k + 1, i - 1).join(''))
+        manter[i] = false
+        if (!codigo) manter[i - 1] = false
+      }
     }
     filtrar(manter)
   }

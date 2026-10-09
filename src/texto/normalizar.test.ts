@@ -22,6 +22,9 @@ describe('normalizar', () => {
   test('hifenização de palavra', () => {
     expect(normalizar([paginaDe(0, ['proces-', 'so'])]).texto).toBe('processo\n')
   })
+  test('código quebrado num hífen seguido de letra mantém o hífen', () => {
+    expect(normalizar([paginaDe(0, ['id 3f2a9c1e-8b4d-4e6f-', '9a7b-1c2d3e4f5a6b'])]).texto).toBe('id 3f2a9c1e-8b4d-4e6f-9a7b-1c2d3e4f5a6b\n')
+  })
   test('hífen antes de maiúscula é mantido', () => {
     expect(normalizar([paginaDe(0, ['Rio-', 'Grande'])]).texto).toBe('Rio-\nGrande\n')
   })

@@ -1,7 +1,7 @@
 export type TipoDado =
   | 'CPF' | 'CNPJ' | 'RG' | 'CNH' | 'PIS' | 'TITULO_ELEITOR'
   | 'TELEFONE' | 'EMAIL' | 'CEP' | 'CARTAO' | 'PIX' | 'CONTA_BANCARIA'
-  | 'DATA_NASCIMENTO' | 'NOME' | 'MANUAL'
+  | 'DATA_NASCIMENTO' | 'NOME' | 'IP' | 'COORDENADA' | 'MANUAL'
 
 export type Confianca = 'certo' | 'duvida'
 

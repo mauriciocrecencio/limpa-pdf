@@ -11,9 +11,11 @@ export const ROTULOS: Record<TipoDado, string> = {
   EMAIL: 'E-mail',
   CEP: 'CEP',
   CARTAO: 'Cartão',
-  PIX: 'Chave PIX',
+  PIX: 'Chave PIX / identificador',
   CONTA_BANCARIA: 'Conta bancária',
   DATA_NASCIMENTO: 'Data',
   NOME: 'Nome',
+  IP: 'Endereço IP',
+  COORDENADA: 'Localização',
   MANUAL: 'Marcado por você',
 }
