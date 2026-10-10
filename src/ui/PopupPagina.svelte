@@ -43,8 +43,9 @@
   {#if conteudo.tipo === 'selecao'}
     <p class="titulo">“{conteudo.texto}”</p>
     <div class="botoes">
-      <button onclick={onMarcarTrecho}>Marcar como sensível</button>
-      <button onclick={onMarcarTodas}>Marcar todas as ocorrências</button>
+      <!-- Marcar todas é o padrão: o mesmo dado costuma se repetir no documento. Enter confirma. -->
+      <button class="primario" onclick={onMarcarTodas} {@attach (b) => b.focus({ preventScroll: true })}>Marcar todas as ocorrências</button>
+      <button onclick={onMarcarTrecho}>Só este trecho</button>
     </div>
   {:else}
     <p class="titulo"><span class="tipo">{titulo}</span> <strong>{conteudo.achado.valor.replace(/\s+/g, ' ')}</strong></p>

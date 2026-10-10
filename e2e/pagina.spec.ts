@@ -8,7 +8,7 @@ test('selecionar texto na página e marcar como sensível', async ({ page }) => 
 
   await selecionarNaPagina(page, 'Reuniao')
   const popup = page.getByRole('dialog', { name: 'Trecho selecionado' })
-  await popup.getByRole('button', { name: 'Marcar como sensível' }).click()
+  await popup.getByRole('button', { name: 'Só este trecho' }).click()
   await expect(popup).toHaveCount(0)
   await expect(grupo(page, 'Reuniao')).toBeVisible()
 
@@ -22,7 +22,9 @@ test('marcar todas as ocorrências a partir da seleção', async ({ page }) => {
   await abrirSite(page)
   await enviarPdf(page, CONTRATO)
   await selecionarNaPagina(page, 'pagina')
-  await page.getByRole('dialog', { name: 'Trecho selecionado' }).getByRole('button', { name: 'Marcar todas as ocorrências' }).click()
+  // Marcar todas é o padrão: já vem com foco, então Enter confirma.
+  await expect(page.getByRole('dialog', { name: 'Trecho selecionado' }).getByRole('button', { name: 'Marcar todas as ocorrências' })).toBeFocused()
+  await page.keyboard.press('Enter')
   await expect(grupo(page, 'pagina')).toBeVisible()
 })
 

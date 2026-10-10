@@ -242,7 +242,7 @@ input[type='checkbox'] { accent-color: var(--tarja); width: 16px; height: 16px; 
 .popup .tipo { display: block; font-size: 0.8125rem; color: #a9b0b8; }
 .popup button { background: transparent; color: #f2f3f5; border-color: #59616b; }
 .popup button:hover:not(:disabled) { border-color: #fff; }
-.popup button[aria-pressed='true'] { background: #fff; color: #000; border-color: #fff; }
+.popup button.primario, .popup button[aria-pressed='true'] { background: #fff; color: #000; border-color: #fff; }
 
 .painel {
   position: sticky;
