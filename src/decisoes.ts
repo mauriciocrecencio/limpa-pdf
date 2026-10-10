@@ -81,8 +81,16 @@ export class Decisoes {
    * ocorrências passaram a ser removidas.
    */
   adicionarTermo(termo: string): number {
-    const alvo = semAcentoMinusculo(termo.trim())
+    const alvo = semAcentoMinusculo(termo.trim()).replace(/\s+/g, ' ')
     if (!alvo) return 0
+    // Qualquer espaço do termo casa com quebra de linha ou espaço repetido no texto.
+    const padrao = new RegExp(
+      alvo
+        .split(' ')
+        .map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+        .join('\\s+'),
+      'g',
+    )
     // Converte caractere a caractere para manter os offsets alinhados com o texto original.
     const base = this.texto
       .split('')
@@ -93,8 +101,9 @@ export class Decisoes {
       .join('')
     const letraOuDigito = (c: string | undefined) => c !== undefined && /[\p{L}\d]/u.test(c)
     let marcados = 0
-    for (let i = base.indexOf(alvo); i !== -1; i = base.indexOf(alvo, i + 1)) {
-      const fim = i + alvo.length
+    for (const m of base.matchAll(padrao)) {
+      const i = m.index
+      const fim = i + m[0].length
       if (letraOuDigito(base[i - 1]) || letraOuDigito(base[fim])) continue
       marcados += this.marcar(i, fim, alvo)
     }

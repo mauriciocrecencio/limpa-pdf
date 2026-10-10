@@ -86,6 +86,13 @@ describe('Decisoes', () => {
     expect(d.sensiveis().map((a) => a.inicio)).toEqual([21])
   })
 
+  test('termo manual casa mesmo quando quebra de linha ou tem espaço duplo', () => {
+    const texto = 'Construtora Horizonte Ltda.\nPagamentos à Construtora\nHorizonte e à Construtora  Horizonte.'
+    const d = new Decisoes([], texto)
+    expect(d.adicionarTermo('Construtora Horizonte')).toBe(3)
+    expect(d.grupos().filter((g) => g.tipo === 'MANUAL')).toHaveLength(1)
+  })
+
   test('trecho selecionado vira achado manual sensível exatamente naquele intervalo', () => {
     const d = criar()
     const inicio = TEXTO.indexOf('Reunião')
