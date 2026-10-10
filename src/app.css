@@ -98,9 +98,9 @@ input[type='checkbox'] { accent-color: var(--tarja); width: 16px; height: 16px; 
 .marca::before { content: ''; width: 26px; height: 12px; background: var(--tarja); border-radius: 1px; }
 
 /* ---------- Início ---------- */
-.inicio { max-width: 1120px; margin: 0 auto; padding: 24px 24px 48px; }
+.inicio { max-width: 1240px; margin: 0 auto; padding: 24px 24px 48px; }
 .inicio > header { padding: 8px 0 48px; }
-.abertura { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 64px; align-items: center; }
+.abertura { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 56px; align-items: center; }
 .abertura h2 { font-size: clamp(2.25rem, 5vw, 3.5rem); font-weight: 800; letter-spacing: -0.025em; margin: 0 0 16px; max-width: 14ch; }
 .abertura .lide { font-size: 1.1875rem; color: var(--suave); margin: 0 0 28px; max-width: 46ch; }
 
@@ -128,41 +128,10 @@ input[type='checkbox'] { accent-color: var(--tarja); width: 16px; height: 16px; 
 .garantias li::before { content: ''; position: absolute; left: 0; top: 0.62em; width: 12px; height: 6px; background: var(--tarja); }
 .garantias strong { color: var(--texto); }
 
-/* Folha de exemplo: as tarjas descem sobre os dados uma única vez. */
-.folha-exemplo {
-  background: #fff;
-  color: #2a2e33;
-  border-radius: 2px;
-  box-shadow: var(--sombra-folha);
-  padding: 36px 36px 44px;
-  font-size: 0.875rem;
-  line-height: 2;
-  max-width: 400px;
-  margin: 0 auto;
-}
-.vitrine { background: var(--mesa); border-radius: 8px; padding: 40px 32px; }
-.folha-exemplo .t { font-weight: 800; font-size: 1rem; margin-bottom: 12px; }
-.folha-exemplo p { margin: 0; }
-.folha-exemplo .linha-vazia { height: 8px; background: #e7e9ec; border-radius: 2px; margin: 14px 0; }
-.folha-exemplo .linha-vazia.curta { width: 60%; }
-.dado { position: relative; white-space: nowrap; }
-.dado::after {
-  content: '';
-  position: absolute;
-  inset: 0.15em -2px;
-  background: #000;
-  transform: scaleX(0);
-  transform-origin: left;
-  animation: tarja 0.45s cubic-bezier(0.6, 0, 0.2, 1) forwards;
-}
-.dado:nth-of-type(1)::after { animation-delay: 0.5s; }
-.dado:nth-of-type(2)::after { animation-delay: 0.75s; }
-.dado:nth-of-type(3)::after { animation-delay: 1s; }
-.dado:nth-of-type(4)::after { animation-delay: 1.25s; }
-@keyframes tarja { to { transform: scaleX(1); } }
-@media (prefers-reduced-motion: reduce) {
-  .dado::after { animation: none; transform: none; }
-}
+/* Demonstração gravada do próprio app (gerada por e2e/demo.spec.ts). */
+.vitrine { margin: 0; background: var(--mesa); border-radius: 8px; overflow: hidden; }
+.vitrine img { display: block; width: 100%; height: auto; }
+.vitrine figcaption { padding: 10px 16px 12px; font-size: 0.875rem; color: var(--suave); }
 
 .tipos { margin: 56px 0 0; padding-top: 20px; border-top: 1px solid var(--linha); color: var(--suave); font-size: 0.9375rem; max-width: 80ch; }
 .tipos strong { color: var(--texto); }
@@ -329,6 +298,4 @@ input[type='checkbox'] { accent-color: var(--tarja); width: 16px; height: 16px; 
   .barra .rotulo-revisando { display: none; }
   .inicio { padding: 16px 16px 32px; }
   .inicio > header { padding-bottom: 28px; }
-  .vitrine { padding: 20px 16px; }
-  .folha-exemplo { padding: 24px 22px 28px; font-size: 0.8125rem; }
 }

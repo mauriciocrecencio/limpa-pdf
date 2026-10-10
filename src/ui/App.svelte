@@ -4,6 +4,8 @@
   import Revisao from './Revisao.svelte'
   import Senha from './Senha.svelte'
   import Upload from './Upload.svelte'
+  import demo from '../assets/demo-selecao.gif'
+  import demoParado from '../assets/demo-selecao-final.png'
 
   type Etapa =
     | { nome: 'inicio'; erro?: string }
@@ -92,18 +94,18 @@
               <li><strong>O PDF final é conferido.</strong> Depois de limpar, o arquivo é lido de novo para garantir que nada marcado sobrou.</li>
             </ul>
           </div>
-          <div class="vitrine" aria-hidden="true"><div class="folha-exemplo">
-            <p class="t">Contrato de locação</p>
-            <p>Locatária: <span class="dado">Maria A. Souza</span></p>
-            <p>CPF: <span class="dado">123.456.789-09</span></p>
-            <p>Telefone: <span class="dado">(21) 99876-5432</span></p>
-            <div class="linha-vazia"></div>
-            <div class="linha-vazia"></div>
-            <div class="linha-vazia curta"></div>
-            <p>Pagamento via PIX: <span class="dado">maria@exemplo.com</span></p>
-            <div class="linha-vazia"></div>
-            <div class="linha-vazia curta"></div>
-          </div></div>
+          <figure class="vitrine">
+            <picture>
+              <source srcset={demoParado} media="(prefers-reduced-motion: reduce)" />
+              <img
+                src={demo}
+                width="780"
+                height="420"
+                alt="Demonstração: o nome de uma empresa é selecionado num contrato, e todas as ocorrências dele viram tarja preta."
+              />
+            </picture>
+            <figcaption>Selecione um trecho e todas as ocorrências dele viram tarja.</figcaption>
+          </figure>
         </div>
         <p class="tipos">
           <strong>O que ele procura:</strong> CPF, CNPJ, RG, CNH, PIS/PASEP, título de eleitor, telefone, e-mail, CEP, cartão,
