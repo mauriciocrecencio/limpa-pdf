@@ -63,7 +63,7 @@
 {#if motor !== 'falhou' && etapa.nome === 'revisao'}
   <header class="barra">
     <h1 class="marca">Limpa PDF</h1>
-    <span class="nome-arquivo"><span class="rotulo-revisando">Revisando </span><strong>{arquivo}</strong></span>
+    <span class="nome-arquivo"><span class="rotulo-revisando">Revisando</span> <strong>{arquivo}</strong></span>
     <button onclick={() => (etapa = { nome: 'inicio' })}>Outro arquivo</button>
   </header>
   <main>

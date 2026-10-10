@@ -49,3 +49,26 @@ test('Esc fecha o pop-up de seleção', async ({ page }) => {
   await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog', { name: 'Trecho selecionado' })).toHaveCount(0)
 })
+
+test('arrastar uma seleção por cima de um destaque não abre o pop-up dele', async ({ page }) => {
+  await abrirSite(page)
+  await enviarPdf(page, CONTRATO)
+  await expect(page.locator('.camada-texto [data-i]').first()).toBeAttached()
+  const [inicio, fim] = await page.evaluate(() => {
+    const spans = [...document.querySelectorAll<HTMLElement>('.camada-texto [data-i]')]
+    const texto = spans.map((s) => s.textContent).join('')
+    const centro = (s: HTMLElement) => {
+      const r = s.getBoundingClientRect()
+      return { x: r.x + r.width / 2, y: r.y + r.height / 2 }
+    }
+    // "Reuniao com Paulo Lima": o arrasto termina em cima do destaque de Paulo Lima.
+    return [centro(spans[texto.indexOf('Reuniao')]), centro(spans[texto.indexOf('Lima em')])]
+  })
+  await page.mouse.move(inicio.x, inicio.y)
+  await page.mouse.down()
+  await page.mouse.move(fim.x, fim.y, { steps: 8 })
+  await page.waitForTimeout(200)
+  await expect(page.getByRole('dialog', { name: /Nome/ })).toHaveCount(0)
+  await page.mouse.up()
+  await expect(page.getByRole('dialog', { name: 'Trecho selecionado' })).toBeVisible()
+})

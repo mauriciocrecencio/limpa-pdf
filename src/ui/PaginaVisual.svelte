@@ -93,7 +93,8 @@
   }
 
   function passou(indice: number | null, e: MouseEvent) {
-    if (aberto?.tipo === 'selecao') return
+    // Botão pressionado: a pessoa está selecionando, não explorando os destaques.
+    if (aberto?.tipo === 'selecao' || e.buttons !== 0) return
     const achado = indice === null ? undefined : decisoes.ocorrenciaEm(indice)
     if (!achado) return fecharDepois()
     clearTimeout(timerFechar)
@@ -112,7 +113,7 @@
   }
 </script>
 
-<svelte:window onmousedown={() => aberto?.tipo === 'selecao' && fechar()} />
+<svelte:window onmousedown={() => aberto && fechar()} />
 
 <figure class="pagina" bind:this={elemento} style="aspect-ratio:{pagina.largura}/{pagina.altura}">
   {#if imagem}<img src={imagem} alt="Página {pagina.indice + 1}" />{/if}
