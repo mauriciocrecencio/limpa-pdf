@@ -13,6 +13,7 @@
 <label
   class="upload"
   class:arrastando
+  class:carregando
   ondragover={(e) => {
     e.preventDefault()
     arrastando = true
@@ -20,7 +21,8 @@
   ondragleave={() => (arrastando = false)}
   ondrop={soltar}
 >
-  <span>{carregando ? 'Carregando o motor de PDF…' : 'Arraste um PDF aqui ou clique para escolher'}</span>
+  <span class="acao">Escolher PDF</span>
+  <span class="dica">{carregando ? 'Preparando o leitor de PDF…' : 'ou arraste o arquivo para cá'}</span>
   <input
     type="file"
     accept="application/pdf,.pdf"

@@ -12,9 +12,8 @@
     motivoRaster,
     cliente,
     arquivo,
-    onRecomecar,
-  }: { analise: Analise; motivoRaster: string | null; cliente: ClientePdf; arquivo: string; onRecomecar: () => void } =
-    $props()
+    aviso,
+  }: { analise: Analise; motivoRaster: string | null; cliente: ClientePdf; arquivo: string; aviso: string } = $props()
 
   // Decisoes é uma classe mutável; `versao` avisa o Svelte que algo mudou.
   let versao = $state(0)
@@ -36,41 +35,45 @@
 </script>
 
 <div class="revisao">
-  <section class="paginas" aria-label="Páginas do PDF">
-    {#each analise.paginas as pagina (pagina.indice)}
-      <PaginaVisual
-        {cliente}
-        {pagina}
-        sensivel={destaques.sensivel.get(pagina.indice) ?? []}
-        pendente={destaques.pendente.get(pagina.indice) ?? []}
-        indices={indices.get(pagina.indice) ?? SEM_INDICES}
-        texto={analise.texto}
-        decisoes={analise.decisoes}
-        {versao}
-        onMudou={mudou}
-      />
-    {/each}
+  <section class="mesa" aria-label="Páginas do PDF">
+    {#if aviso}<p class="aviso">{aviso}</p>{/if}
+    <div class="paginas">
+      {#each analise.paginas as pagina (pagina.indice)}
+        <PaginaVisual
+          {cliente}
+          {pagina}
+          sensivel={destaques.sensivel.get(pagina.indice) ?? []}
+          pendente={destaques.pendente.get(pagina.indice) ?? []}
+          indices={indices.get(pagina.indice) ?? SEM_INDICES}
+          texto={analise.texto}
+          decisoes={analise.decisoes}
+          {versao}
+          onMudou={mudou}
+        />
+      {/each}
+    </div>
   </section>
 
   <aside class="painel">
-    <button class="recomecar" onclick={onRecomecar}>Outro arquivo</button>
-    {#if analise.naoVerificadas.length}
-      <p class="aviso" role="alert">
-        {analise.naoVerificadas.length === 1 ? 'A página' : 'As páginas'}
-        {analise.naoVerificadas.map((i) => i + 1).join(', ')}
-        não {analise.naoVerificadas.length === 1 ? 'tem' : 'têm'} texto legível e <strong>não foram verificadas</strong>.
-        O conteúdo delas vai para o PDF final como está.
-      </p>
-    {/if}
-    {#if analise.parciais.length}
-      <p class="aviso" role="alert">
-        {analise.parciais.length === 1 ? 'A página' : 'As páginas'}
-        {analise.parciais.map((i) => i + 1).join(', ')}
-        {analise.parciais.length === 1 ? 'tem' : 'têm'} trechos que não deu para ler (fonte sem mapeamento de texto).
-        Esses trechos <strong>não foram verificados</strong>; confira na imagem ou use o modo paranoico.
-      </p>
-    {/if}
+    <div class="painel-rolagem">
+      {#if analise.naoVerificadas.length}
+        <p class="aviso" role="alert">
+          {analise.naoVerificadas.length === 1 ? 'A página' : 'As páginas'}
+          {analise.naoVerificadas.map((i) => i + 1).join(', ')}
+          não {analise.naoVerificadas.length === 1 ? 'tem' : 'têm'} texto legível e <strong>não foram verificadas</strong>.
+          O conteúdo delas vai para o PDF final como está.
+        </p>
+      {/if}
+      {#if analise.parciais.length}
+        <p class="aviso" role="alert">
+          {analise.parciais.length === 1 ? 'A página' : 'As páginas'}
+          {analise.parciais.map((i) => i + 1).join(', ')}
+          {analise.parciais.length === 1 ? 'tem' : 'têm'} trechos que não deu para ler (fonte sem mapeamento de texto).
+          Esses trechos <strong>não foram verificados</strong>; confira na imagem ou use o modo paranoico.
+        </p>
+      {/if}
+      <ListaAchados decisoes={analise.decisoes} texto={analise.texto} {versao} onMudou={mudou} />
+    </div>
     <Saida {analise} {motivoRaster} {cliente} {arquivo} {versao} />
-    <ListaAchados decisoes={analise.decisoes} texto={analise.texto} {versao} onMudou={mudou} />
   </aside>
 </div>

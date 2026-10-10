@@ -81,17 +81,16 @@
     <p class="aviso" role="status">Decida {pendentes} {pendentes === 1 ? 'item pendente' : 'itens pendentes'} para liberar os downloads.</p>
   {/if}
 
-  <div class="botoes">
-    <button disabled={pendentes > 0} onclick={() => baixar(textoLimpo, nomeSaida(arquivo, 'txt'), 'text/plain;charset=utf-8')}>
-      Baixar texto
-    </button>
-    <button disabled={pendentes > 0} onclick={copiar}>{copiado ? 'Copiado!' : 'Copiar texto'}</button>
-  </div>
-
-  <div class="botoes">
-    <button disabled={pendentes > 0 || estado.tipo === 'gerando'} onclick={gerarPdf}>
+  <div class="principal">
+    <button class="primario" disabled={pendentes > 0 || estado.tipo === 'gerando'} onclick={gerarPdf}>
       {estado.tipo === 'gerando' ? 'Gerando…' : 'Baixar PDF limpo'}
     </button>
+  </div>
+  <div class="secundarios">
+    <button class="link" disabled={pendentes > 0} onclick={() => baixar(textoLimpo, nomeSaida(arquivo, 'txt'), 'text/plain;charset=utf-8')}>
+      Baixar texto
+    </button>
+    <button class="link" disabled={pendentes > 0} onclick={copiar}>{copiado ? 'Copiado!' : 'Copiar texto'}</button>
     <label title="Cada página vira imagem: nenhum texto sobra, mas o arquivo fica maior e o texto deixa de ser selecionável.">
       <input
         type="checkbox"
@@ -102,14 +101,14 @@
     </label>
   </div>
   {#if motivoRaster}
-    <p class="aviso">O PDF limpo vai sair como imagem porque {motivoRaster}: assim nada escondido passa.</p>
+    <p class="resultado aviso">O PDF limpo vai sair como imagem porque {motivoRaster}: assim nada escondido passa.</p>
   {/if}
 
   {#if estado.tipo === 'ok'}
-    <p class="ok" role="status">PDF verificado: nenhum dado marcado sobrou no arquivo.</p>
+    <p class="resultado ok" role="status">PDF verificado: nenhum dado marcado sobrou no arquivo.</p>
   {:else if estado.tipo === 'residuos'}
     {@const pdf = estado.pdf}
-    <div class="erro" role="alert">
+    <div class="resultado erro" role="alert">
       <p>Atenção: depois da remoção, ainda encontramos no PDF: {estado.valores.join('; ')}.</p>
       <p>Tente gerar de novo com o <strong>modo paranoico</strong>, que transforma as páginas em imagem.</p>
       <button onclick={() => baixar(pdf, nomeSaida(arquivo, 'pdf', 'nao-verificado'), 'application/pdf')}>
@@ -117,7 +116,7 @@
       </button>
     </div>
   {:else if estado.tipo === 'erro'}
-    <p class="erro" role="alert">Erro ao gerar o PDF: {estado.mensagem}</p>
+    <p class="resultado erro" role="alert">Erro ao gerar o PDF: {estado.mensagem}</p>
   {/if}
 
   <details>

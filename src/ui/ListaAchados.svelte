@@ -52,10 +52,12 @@
     <p class="contexto">{t.antes}<mark>{t.valor}</mark>{t.depois}</p>
     <p class="motivo">{g.motivo}</p>
     <div class="botoes">
-      <button aria-pressed={d === 'sensivel'} onclick={agir(() => decisoes.decidirGrupo(g.chave, 'sensivel'))}>Sensível</button>
-      <button aria-pressed={d === 'nao_sensivel'} onclick={agir(() => decisoes.decidirGrupo(g.chave, 'nao_sensivel'))}>
-        Não sensível
-      </button>
+      <div class="decisao" role="group" aria-label="Decisão">
+        <button aria-pressed={d === 'sensivel'} onclick={agir(() => decisoes.decidirGrupo(g.chave, 'sensivel'))}>Sensível</button>
+        <button class="manter" aria-pressed={d === 'nao_sensivel'} onclick={agir(() => decisoes.decidirGrupo(g.chave, 'nao_sensivel'))}>
+          Não sensível
+        </button>
+      </div>
     </div>
     {#if g.ocorrencias.length > 1 && d !== 'pendente'}
       <details>
@@ -83,24 +85,28 @@
   </li>
 {/snippet}
 
-<form class="termo" onsubmit={marcarTermo}>
-  <label>
-    Marcar outro texto como sensível
-    <input bind:value={termo} placeholder="ex.: nome da empresa" />
-  </label>
-  <button type="submit" disabled={!termo.trim()}>Marcar</button>
-  {#if resultadoTermo}<p role="status">{resultadoTermo}</p>{/if}
-</form>
+<div class="progresso">
+  <p>
+    {#if pendentes.length}
+      <strong>{pendentes.length}</strong> {pendentes.length === 1 ? 'item espera' : 'itens esperam'} sua decisão
+    {:else}
+      <strong>Tudo decidido.</strong> Confira as tarjas nas páginas e baixe o resultado.
+    {/if}
+  </p>
+  <div class="trilho" aria-hidden="true">
+    <div class="feito" style="width:{grupos.length ? (decididos.length / grupos.length) * 100 : 100}%"></div>
+  </div>
+</div>
 
 {#if pendentes.length}
-  <section aria-labelledby="titulo-pendentes">
+  <section class="secao-achados" aria-labelledby="titulo-pendentes">
     <h2 id="titulo-pendentes">Precisam da sua decisão ({pendentes.length})</h2>
     <div class="em-massa">
       {#each tiposPendentes as tipo (tipo)}
         <div>
-          {ROTULOS[tipo]} ({contar(tipo)}):
-          <button onclick={agir(() => decisoes.decidirTipo(tipo, 'sensivel'))}>todos sensíveis</button>
-          <button onclick={agir(() => decisoes.decidirTipo(tipo, 'nao_sensivel'))}>nenhum</button>
+          <span class="rotulo">{ROTULOS[tipo]} ({contar(tipo)}):</span>
+          <button class="link" onclick={agir(() => decisoes.decidirTipo(tipo, 'sensivel'))}>todos sensíveis</button>
+          <button class="link" onclick={agir(() => decisoes.decidirTipo(tipo, 'nao_sensivel'))}>nenhum</button>
         </div>
       {/each}
     </div>
@@ -110,9 +116,18 @@
   </section>
 {/if}
 
-<section aria-labelledby="titulo-decididos">
+<section class="secao-achados" aria-labelledby="titulo-decididos">
   <h2 id="titulo-decididos">Já decididos ({decididos.length})</h2>
   <ul class="grupos">
     {#each decididos as g (g.chave)}{@render item(g, versao)}{/each}
   </ul>
 </section>
+
+<form class="termo" onsubmit={marcarTermo}>
+  <label for="termo">Marcar outro texto como sensível</label>
+  <div class="linha-termo">
+    <input id="termo" bind:value={termo} placeholder="ex.: nome da empresa" />
+    <button type="submit" disabled={!termo.trim()}>Marcar</button>
+  </div>
+  {#if resultadoTermo}<p role="status">{resultadoTermo}</p>{:else}<p>Também dá para selecionar o texto direto na página.</p>{/if}
+</form>

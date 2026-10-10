@@ -60,27 +60,60 @@
   }
 </script>
 
-<header>
-  <h1>Limpa PDF</h1>
-  <p>Remove CPF, nomes, telefones e outros dados pessoais de PDFs. <strong>O arquivo nunca sai do seu computador.</strong></p>
-</header>
-
-<main>
-  {#if motor === 'falhou'}
-    <p class="erro" role="alert">Seu navegador não conseguiu carregar o motor de PDF. Use uma versão recente do Chrome, Firefox, Edge ou Safari.</p>
-  {:else if etapa.nome === 'inicio'}
-    <Upload erro={etapa.erro} carregando={motor === 'carregando'} onArquivo={receber} />
-  {:else if etapa.nome === 'processando'}
-    <p class="status" role="status">Analisando {arquivo}…</p>
-  {:else if etapa.nome === 'senha'}
-    {@const dados = etapa.dados}
-    <Senha {arquivo} errada={etapa.errada} onSenha={(s) => abrir(dados, s)} onCancelar={() => (etapa = { nome: 'inicio' })} />
-  {:else}
-    {#if aviso}<p class="aviso">{aviso}</p>{/if}
-    <Revisao analise={etapa.analise} motivoRaster={etapa.motivoRaster} {cliente} {arquivo} onRecomecar={() => (etapa = { nome: 'inicio' })} />
-  {/if}
-</main>
-
-<footer>
-  Processamento 100% local, sem IA e sem servidor. <a href="https://www.gnu.org/licenses/agpl-3.0.html">AGPL-3.0</a>
-</footer>
+{#if motor !== 'falhou' && etapa.nome === 'revisao'}
+  <header class="barra">
+    <h1 class="marca">Limpa PDF</h1>
+    <span class="nome-arquivo"><span class="rotulo-revisando">Revisando </span><strong>{arquivo}</strong></span>
+    <button onclick={() => (etapa = { nome: 'inicio' })}>Outro arquivo</button>
+  </header>
+  <main>
+    <Revisao analise={etapa.analise} motivoRaster={etapa.motivoRaster} {cliente} {arquivo} {aviso} />
+  </main>
+{:else}
+  <div class="inicio">
+    <header><h1 class="marca">Limpa PDF</h1></header>
+    <main>
+      {#if motor === 'falhou'}
+        <p class="erro" role="alert">Seu navegador não conseguiu carregar o motor de PDF. Use uma versão recente do Chrome, Firefox, Edge ou Safari.</p>
+      {:else if etapa.nome === 'processando'}
+        <p class="status-processando" role="status">Analisando {arquivo}…</p>
+      {:else if etapa.nome === 'senha'}
+        {@const dados = etapa.dados}
+        <Senha {arquivo} errada={etapa.errada} onSenha={(s) => abrir(dados, s)} onCancelar={() => (etapa = { nome: 'inicio' })} />
+      {:else if etapa.nome === 'inicio'}
+        <div class="abertura">
+          <div>
+            <h2>Tire seus dados pessoais do PDF antes de enviar.</h2>
+            <p class="lide">CPF, nomes, telefones, e-mails e contas bancárias viram tarja preta de verdade, não um retângulo por cima do texto.</p>
+            <Upload erro={etapa.erro} carregando={motor === 'carregando'} onArquivo={receber} />
+            <ul class="garantias">
+              <li><strong>O arquivo não sai do seu computador.</strong> Tudo roda no navegador; nada é enviado para servidor nenhum.</li>
+              <li><strong>Você decide o que sai.</strong> O que for certeiro já vem marcado; o que for dúvida fica em amarelo esperando você.</li>
+              <li><strong>O PDF final é conferido.</strong> Depois de limpar, o arquivo é lido de novo para garantir que nada marcado sobrou.</li>
+            </ul>
+          </div>
+          <div class="vitrine" aria-hidden="true"><div class="folha-exemplo">
+            <p class="t">Contrato de locação</p>
+            <p>Locatária: <span class="dado">Maria A. Souza</span></p>
+            <p>CPF: <span class="dado">123.456.789-09</span></p>
+            <p>Telefone: <span class="dado">(21) 99876-5432</span></p>
+            <div class="linha-vazia"></div>
+            <div class="linha-vazia"></div>
+            <div class="linha-vazia curta"></div>
+            <p>Pagamento via PIX: <span class="dado">maria@exemplo.com</span></p>
+            <div class="linha-vazia"></div>
+            <div class="linha-vazia curta"></div>
+          </div></div>
+        </div>
+        <p class="tipos">
+          <strong>O que ele procura:</strong> CPF, CNPJ, RG, CNH, PIS/PASEP, título de eleitor, telefone, e-mail, CEP, cartão,
+          chave PIX, conta bancária, datas, nomes, endereço IP e coordenadas. Também dá para marcar qualquer outro trecho à mão.
+        </p>
+      {/if}
+    </main>
+    <footer class="rodape">
+      Sem IA e sem servidor: a detecção usa regras e dígitos verificadores. Código aberto sob
+      <a href="https://www.gnu.org/licenses/agpl-3.0.html">AGPL-3.0</a>.
+    </footer>
+  </div>
+{/if}
