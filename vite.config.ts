@@ -29,6 +29,8 @@ const csp = (): Plugin => ({
 
 export default defineConfig({
   plugins: [svelte(), csp()],
+  // No GitHub Pages o site fica em /limpa-pdf/; local e testes continuam na raiz.
+  base: process.env.BASE_PATH ?? '/',
   // O mupdf usa top-level await e carrega o próprio .wasm; o pré-bundle do Vite quebra isso.
   optimizeDeps: { exclude: ['mupdf'] },
   build: { target: 'esnext' },
