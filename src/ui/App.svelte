@@ -4,14 +4,36 @@
   import Revisao from './Revisao.svelte'
   import Senha from './Senha.svelte'
   import Upload from './Upload.svelte'
-  import demo from '../assets/demo-selecao.gif'
-  import demoParado from '../assets/demo-selecao-final.png'
+  import { ArrowLeft, Check, FileText, Laptop, LockKeyhole, MousePointerClick, ScanSearch } from '@lucide/svelte'
+  import { ICONES } from './icones'
+  import type { TipoDado } from '../tipos'
+  import demo from '../assets/demo.webp'
+  import demoParado from '../assets/demo-final.png'
 
   type Etapa =
     | { nome: 'inicio'; erro?: string }
     | { nome: 'processando' }
     | { nome: 'senha'; dados: Uint8Array; errada: boolean }
     | { nome: 'revisao'; analise: Analise; motivoRaster: string | null }
+
+  const PROCURADOS: [TipoDado, string][] = [
+    ['CPF', 'CPF'],
+    ['CNPJ', 'CNPJ'],
+    ['RG', 'RG'],
+    ['CNH', 'CNH'],
+    ['PIS', 'PIS/PASEP'],
+    ['TITULO_ELEITOR', 'Título de eleitor'],
+    ['NOME', 'Nomes'],
+    ['TELEFONE', 'Telefone'],
+    ['EMAIL', 'E-mail'],
+    ['CEP', 'CEP'],
+    ['CARTAO', 'Cartão'],
+    ['PIX', 'Chave PIX'],
+    ['CONTA_BANCARIA', 'Conta bancária'],
+    ['DATA_NASCIMENTO', 'Datas'],
+    ['IP', 'Endereço IP'],
+    ['COORDENADA', 'Coordenadas'],
+  ]
 
   const AVISO_TAMANHO = 100 * 1024 * 1024
   const AVISO_PAGINAS = 500
@@ -65,15 +87,18 @@
 {#if motor !== 'falhou' && etapa.nome === 'revisao'}
   <header class="barra">
     <h1 class="marca">Limpa PDF</h1>
-    <span class="nome-arquivo"><span class="rotulo-revisando">Revisando</span> <strong>{arquivo}</strong></span>
-    <button onclick={() => (etapa = { nome: 'inicio' })}>Outro arquivo</button>
+    <span class="nome-arquivo"><FileText size={16} aria-hidden="true" /><span class="rotulo-revisando">Revisando</span> <strong>{arquivo}</strong></span>
+    <button onclick={() => (etapa = { nome: 'inicio' })}><ArrowLeft size={16} aria-hidden="true" />Outro arquivo</button>
   </header>
   <main>
     <Revisao analise={etapa.analise} motivoRaster={etapa.motivoRaster} {cliente} {arquivo} {aviso} />
   </main>
 {:else}
   <div class="inicio">
-    <header><h1 class="marca">Limpa PDF</h1></header>
+    <header class="topo">
+      <h1 class="marca">Limpa PDF</h1>
+      <span class="local"><LockKeyhole size={15} aria-hidden="true" />Roda só no seu navegador</span>
+    </header>
     <main>
       {#if motor === 'falhou'}
         <p class="erro" role="alert">Seu navegador não conseguiu carregar o motor de PDF. Use uma versão recente do Chrome, Firefox, Edge ou Safari.</p>
@@ -84,33 +109,62 @@
         <Senha {arquivo} errada={etapa.errada} onSenha={(s) => abrir(dados, s)} onCancelar={() => (etapa = { nome: 'inicio' })} />
       {:else if etapa.nome === 'inicio'}
         <div class="abertura">
-          <div>
-            <h2>Tire seus dados pessoais do PDF antes de enviar.</h2>
+          <div class="chamada">
+            <p class="sobretitulo">Redação de PDF no navegador</p>
+            <h2>Tire seus <span class="tarjado">dados pessoais</span> do PDF antes de enviar.</h2>
             <p class="lide">CPF, nomes, telefones, e-mails e contas bancárias viram tarja preta de verdade, não um retângulo por cima do texto.</p>
             <Upload erro={etapa.erro} carregando={motor === 'carregando'} onArquivo={receber} />
-            <ul class="garantias">
-              <li><strong>O arquivo não sai do seu computador.</strong> Tudo roda no navegador; nada é enviado para servidor nenhum.</li>
-              <li><strong>Você decide o que sai.</strong> O que for certeiro já vem marcado; o que for dúvida fica em amarelo esperando você.</li>
-              <li><strong>O PDF final é conferido.</strong> Depois de limpar, o arquivo é lido de novo para garantir que nada marcado sobrou.</li>
+            <ul class="selos">
+              <li><Check size={16} aria-hidden="true" />Sem envio</li>
+              <li><Check size={16} aria-hidden="true" />Sem cadastro</li>
+              <li><Check size={16} aria-hidden="true" />Código aberto</li>
             </ul>
           </div>
-          <figure class="vitrine">
-            <picture>
-              <source srcset={demoParado} media="(prefers-reduced-motion: reduce)" />
-              <img
-                src={demo}
-                width="780"
-                height="420"
-                alt="Demonstração: o nome de uma empresa é selecionado num contrato, e todas as ocorrências dele viram tarja preta."
-              />
-            </picture>
-            <figcaption>Selecione um trecho e todas as ocorrências dele viram tarja.</figcaption>
-          </figure>
         </div>
-        <p class="tipos">
-          <strong>O que ele procura:</strong> CPF, CNPJ, RG, CNH, PIS/PASEP, título de eleitor, telefone, e-mail, CEP, cartão,
-          chave PIX, conta bancária, datas, nomes, endereço IP e coordenadas. Também dá para marcar qualquer outro trecho à mão.
-        </p>
+        <figure class="vitrine">
+          <div class="janela" aria-hidden="true"><span></span><span></span><span></span><strong>contrato.pdf</strong></div>
+          <picture>
+            <source srcset={demoParado} media="(prefers-reduced-motion: reduce)" />
+            <img
+              src={demo}
+              width="860"
+              height="456"
+              alt="Demonstração: num contrato, o nome de uma empresa é selecionado e as três ocorrências dele viram tarja preta; depois o nome da responsável, o CPF e o e-mail também."
+            />
+          </picture>
+          <figcaption>Selecione um trecho e todas as ocorrências dele viram tarja.</figcaption>
+        </figure>
+        <section class="garantias" aria-label="Como funciona">
+          <ol>
+            <li>
+              <span class="icone"><Laptop size={20} aria-hidden="true" /></span>
+              <h3>O arquivo não sai do seu computador.</h3>
+              <p>Tudo roda no navegador; nada é enviado para servidor nenhum.</p>
+            </li>
+            <li>
+              <span class="icone"><MousePointerClick size={20} aria-hidden="true" /></span>
+              <h3>Você decide o que sai.</h3>
+              <p>O que for certeiro já vem marcado; o que for dúvida fica em amarelo esperando você.</p>
+            </li>
+            <li>
+              <span class="icone"><ScanSearch size={20} aria-hidden="true" /></span>
+              <h3>O PDF final é conferido.</h3>
+              <p>Depois de limpar, o arquivo é lido de novo para garantir que nada marcado sobrou.</p>
+            </li>
+          </ol>
+        </section>
+        <section class="tipos" aria-labelledby="titulo-tipos">
+          <div>
+            <h2 id="titulo-tipos">O que ele procura</h2>
+            <p>E qualquer outro trecho que você marcar à mão.</p>
+          </div>
+          <ul>
+            {#each PROCURADOS as [tipo, rotulo] (tipo)}
+              {@const Icone = ICONES[tipo]}
+              <li><Icone size={16} aria-hidden="true" />{rotulo}</li>
+            {/each}
+          </ul>
+        </section>
       {/if}
     </main>
     <footer class="rodape">

@@ -5,6 +5,7 @@
   import CamadaTexto from './CamadaTexto.svelte'
   import type { ConteudoPopup } from './popup'
   import PopupPagina from './PopupPagina.svelte'
+  import { varrer } from './varrer'
 
   const ESCALA = 1.5
   /** Tempo para o mouse sair do destaque e chegar ao pop-up sem ele sumir. */
@@ -15,6 +16,7 @@
     pagina,
     sensivel,
     pendente,
+    foco,
     indices,
     texto,
     decisoes,
@@ -25,6 +27,8 @@
     pagina: PaginaExtraida
     sensivel: Retangulo[]
     pendente: Retangulo[]
+    /** Onde está o item que a pessoa aponta na lista lateral. */
+    foco: { chave: string; retangulos: Retangulo[] } | null
     indices: Map<number, number>
     texto: string
     decisoes: Decisoes
@@ -56,6 +60,17 @@
       observador.disconnect()
       if (url) URL.revokeObjectURL(url)
     }
+  })
+
+  // Chave estável por retângulo (com sufixo se dois coincidirem), para o Svelte saber qual tarja é nova.
+  const tarjas = $derived.by(() => {
+    const vistas = new Map<string, number>()
+    return sensivel.map((r) => {
+      const base = r.join()
+      const n = vistas.get(base) ?? 0
+      vistas.set(base, n + 1)
+      return { r, chave: `${base}#${n}` }
+    })
   })
 
   const estilo = ([x0, y0, x1, y1]: Retangulo) =>
@@ -117,8 +132,12 @@
 
 <figure class="pagina" bind:this={elemento} style="aspect-ratio:{pagina.largura}/{pagina.altura}">
   {#if imagem}<img src={imagem} alt="Página {pagina.indice + 1}" />{/if}
-  {#each sensivel as r, i (i)}<span class="destaque sensivel" style={estilo(r)}></span>{/each}
+  <!-- Chave pelas coordenadas: só a tarja nova anima, as que já estavam ficam paradas. -->
+  {#each tarjas as t (t.chave)}<span class="destaque sensivel" style={estilo(t.r)} transition:varrer></span>{/each}
   {#each pendente as r, i (i)}<span class="destaque pendente" style={estilo(r)}></span>{/each}
+  {#if foco}
+    {#each foco.retangulos as r, i (`${foco.chave}#${i}`)}<span class="destaque foco" style={estilo(r)}></span>{/each}
+  {/if}
   <CamadaTexto {pagina} {indices} onSelecao={selecionou} onHover={passou} />
   {#if aberto && conteudo}
     {@const a = aberto}

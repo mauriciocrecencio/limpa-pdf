@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Lock } from '@lucide/svelte'
   let {
     arquivo,
     errada,
@@ -15,6 +16,7 @@
     onSenha(senha)
   }}
 >
+  <span class="icone"><Lock size={22} aria-hidden="true" /></span>
   <label>
     Senha do PDF
     <span class="arquivo">{arquivo} está protegido por senha.</span>

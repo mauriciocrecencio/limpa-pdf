@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { abrirSite, baixarArquivo, CONTRATO, enviarPdf, grupo, passarMouse, selecionarNaPagina } from './ajuda'
+import { abrirDecididos, abrirSite, baixarArquivo, CONTRATO, enviarPdf, grupo, passarMouse, selecionarNaPagina } from './ajuda'
 
 test('selecionar texto na página e marcar como sensível', async ({ page }) => {
   await abrirSite(page)
@@ -10,6 +10,7 @@ test('selecionar texto na página e marcar como sensível', async ({ page }) => 
   const popup = page.getByRole('dialog', { name: 'Trecho selecionado' })
   await popup.getByRole('button', { name: 'Só este trecho' }).click()
   await expect(popup).toHaveCount(0)
+  await abrirDecididos(page)
   await expect(grupo(page, 'Reuniao')).toBeVisible()
 
   await grupo(page, 'Paulo Lima').getByRole('button', { name: 'Sensível', exact: true }).click()
@@ -25,6 +26,7 @@ test('marcar todas as ocorrências a partir da seleção', async ({ page }) => {
   // Marcar todas é o padrão: já vem com foco, então Enter confirma.
   await expect(page.getByRole('dialog', { name: 'Trecho selecionado' }).getByRole('button', { name: 'Marcar todas as ocorrências' })).toBeFocused()
   await page.keyboard.press('Enter')
+  await abrirDecididos(page)
   await expect(grupo(page, 'pagina')).toBeVisible()
 })
 
@@ -37,8 +39,9 @@ test('passar o mouse sobre um destaque permite decidir ali', async ({ page }) =>
   const popup = page.getByRole('dialog', { name: /Nome/ })
   await expect(popup).toContainText('Paulo Lima')
   await popup.getByRole('button', { name: 'Não sensível' }).click()
-  await expect(grupo(page, 'Paulo Lima').getByRole('button', { name: 'Não sensível' })).toHaveAttribute('aria-pressed', 'true')
   await expect(popup.getByRole('button', { name: 'Não sensível' })).toHaveAttribute('aria-pressed', 'true')
+  await abrirDecididos(page)
+  await expect(grupo(page, 'Paulo Lima').getByRole('button', { name: 'Não sensível' })).toHaveAttribute('aria-pressed', 'true')
 })
 
 test('Esc fecha o pop-up de seleção', async ({ page }) => {

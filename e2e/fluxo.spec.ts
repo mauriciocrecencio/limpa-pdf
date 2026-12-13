@@ -2,13 +2,14 @@ import { expect, test } from '@playwright/test'
 import { SessaoPdf, verificarResiduos } from '../src/pdf/motor'
 import { normalizar } from '../src/texto/normalizar'
 import { pdfBruto } from '../src/testes/criar-pdf'
-import { abrirSite, baixarArquivo, CONTRATO, enviarPdf, grupo } from './ajuda'
+import { abrirDecididos, abrirSite, baixarArquivo, CONTRATO, enviarPdf, grupo } from './ajuda'
 
 test('revisa as dúvidas e baixa texto e PDF limpos', async ({ page }) => {
   await abrirSite(page)
   await enviarPdf(page, CONTRATO)
 
   // Certos já vêm marcados; dúvidas bloqueiam os downloads.
+  await abrirDecididos(page)
   await expect(grupo(page, '529.982.247-25').getByRole('button', { name: 'Sensível', exact: true })).toHaveAttribute('aria-pressed', 'true')
   await expect(page.getByRole('heading', { name: 'Precisam da sua decisão (2)' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Baixar PDF limpo' })).toBeDisabled()
@@ -38,6 +39,7 @@ test('revisa as dúvidas e baixa texto e PDF limpos', async ({ page }) => {
 test('marca termo manualmente', async ({ page }) => {
   await abrirSite(page)
   await enviarPdf(page, CONTRATO)
+  await abrirDecididos(page)
   await page.getByLabel('Marcar outro texto como sensível').fill('reuniao')
   await page.getByRole('button', { name: 'Marcar' }).click()
   await expect(page.getByText('1 ocorrência(s) marcada(s).')).toBeVisible()
@@ -64,6 +66,7 @@ test('PDF com senha', async ({ page }) => {
   await expect(page.getByText('Senha incorreta.')).toBeVisible()
   await page.getByLabel(/Senha/).fill('abc')
   await page.getByRole('button', { name: 'Abrir' }).click()
+  await abrirDecididos(page)
   await expect(grupo(page, '529.982.247-25')).toBeVisible()
 })
 
@@ -76,6 +79,7 @@ test('arquivo que não é PDF', async ({ page }) => {
 test('mudar de ideia num item já decidido atualiza a tela e as saídas', async ({ page }) => {
   await abrirSite(page)
   await enviarPdf(page, CONTRATO)
+  await abrirDecididos(page)
   const cpf = grupo(page, '529.982.247-25')
   await cpf.getByRole('button', { name: 'Não sensível' }).click()
   await expect(cpf.getByRole('button', { name: 'Não sensível' })).toHaveAttribute('aria-pressed', 'true')

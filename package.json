@@ -14,7 +14,8 @@
     "nomes": "node scripts/gerar-dicionario-nomes.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.0",
+    "@fontsource-variable/figtree": "^5.3.0",
+    "@lucide/svelte": "^1.55.0",
     "mupdf": "^1.28.1"
   },
   "devDependencies": {

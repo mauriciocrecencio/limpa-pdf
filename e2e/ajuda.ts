@@ -27,6 +27,16 @@ export async function enviarPdf(page: Page, opcoes: OpcoesPdf, nome = 'contrato.
   })
 }
 
+/** "Já decididos" fica na coluna direita, num accordion fechado: abre os dois. */
+export async function abrirDecididos(page: Page) {
+  await expect(page.locator('.lado.direita')).toBeAttached({ timeout: 30_000 })
+  const mostrar = page.getByRole('button', { name: 'Mostrar já decididos' })
+  if (await mostrar.isVisible()) await mostrar.click()
+  const cabeca = page.locator('.cabeca-acordeao')
+  if ((await cabeca.getAttribute('aria-expanded')) === 'false') await cabeca.click()
+  await expect(page.locator('#lista-decididos')).toBeVisible()
+}
+
 export const grupo = (page: Page, valor: string) => page.locator(`li.grupo[data-valor="${valor}"]`)
 
 export async function baixarArquivo(page: Page, botao: string): Promise<Buffer> {

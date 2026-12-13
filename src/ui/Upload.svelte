@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { FileUp } from '@lucide/svelte'
   let { erro, carregando, onArquivo }: { erro?: string; carregando: boolean; onArquivo: (f: File) => void } = $props()
   let arrastando = $state(false)
 
@@ -21,8 +22,12 @@
   ondragleave={() => (arrastando = false)}
   ondrop={soltar}
 >
+  <span class="icone"><FileUp size={20} aria-hidden="true" /></span>
+  <span class="textos">
+    <span class="titulo-upload">Arraste o PDF para cá</span>
+    <span class="dica">{carregando ? 'Preparando o leitor de PDF…' : 'O arquivo é lido aqui mesmo, no navegador.'}</span>
+  </span>
   <span class="acao">Escolher PDF</span>
-  <span class="dica">{carregando ? 'Preparando o leitor de PDF…' : 'ou arraste o arquivo para cá'}</span>
   <input
     type="file"
     accept="application/pdf,.pdf"

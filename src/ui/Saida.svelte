@@ -4,6 +4,7 @@
   import { quadsDe } from '../saida/retangulos'
   import { gerarTextoLimpo } from '../saida/texto'
   import { baixar, nomeSaida } from './baixar'
+  import { Check, CircleCheck, Copy, Download, FileText, TriangleAlert } from '@lucide/svelte'
 
   let {
     analise,
@@ -77,20 +78,19 @@
 
 <section class="saida" aria-labelledby="titulo-saida">
   <h2 id="titulo-saida">Resultado</h2>
-  {#if pendentes > 0}
-    <p class="aviso" role="status">Decida {pendentes} {pendentes === 1 ? 'item pendente' : 'itens pendentes'} para liberar os downloads.</p>
-  {/if}
 
   <div class="principal">
     <button class="primario" disabled={pendentes > 0 || estado.tipo === 'gerando'} onclick={gerarPdf}>
-      {estado.tipo === 'gerando' ? 'Gerando…' : 'Baixar PDF limpo'}
+      {#key estado.tipo === 'gerando'}<span class="troca"><Download size={18} aria-hidden="true" />{estado.tipo === 'gerando' ? 'Gerando…' : 'Baixar PDF limpo'}</span>{/key}
     </button>
   </div>
   <div class="secundarios">
     <button class="link" disabled={pendentes > 0} onclick={() => baixar(textoLimpo, nomeSaida(arquivo, 'txt'), 'text/plain;charset=utf-8')}>
-      Baixar texto
+      <FileText size={15} aria-hidden="true" />Baixar texto
     </button>
-    <button class="link" disabled={pendentes > 0} onclick={copiar}>{copiado ? 'Copiado!' : 'Copiar texto'}</button>
+    <button class="link" disabled={pendentes > 0} onclick={copiar}>
+      {#key copiado}<span class="troca">{#if copiado}<Check size={15} aria-hidden="true" />{:else}<Copy size={15} aria-hidden="true" />{/if}{copiado ? 'Copiado!' : 'Copiar texto'}</span>{/key}
+    </button>
     <label title="Cada página vira imagem: nenhum texto sobra, mas o arquivo fica maior e o texto deixa de ser selecionável.">
       <input
         type="checkbox"
@@ -105,11 +105,11 @@
   {/if}
 
   {#if estado.tipo === 'ok'}
-    <p class="resultado ok" role="status">PDF verificado: nenhum dado marcado sobrou no arquivo.</p>
+    <p class="resultado ok" role="status"><CircleCheck size={18} aria-hidden="true" />PDF verificado: nenhum dado marcado sobrou no arquivo.</p>
   {:else if estado.tipo === 'residuos'}
     {@const pdf = estado.pdf}
     <div class="resultado erro" role="alert">
-      <p>Atenção: depois da remoção, ainda encontramos no PDF: {estado.valores.join('; ')}.</p>
+      <p><TriangleAlert size={16} aria-hidden="true" /> Atenção: depois da remoção, ainda encontramos no PDF: {estado.valores.join('; ')}.</p>
       <p>Tente gerar de novo com o <strong>modo paranoico</strong>, que transforma as páginas em imagem.</p>
       <button onclick={() => baixar(pdf, nomeSaida(arquivo, 'pdf', 'nao-verificado'), 'application/pdf')}>
         Baixar mesmo assim (não verificado)

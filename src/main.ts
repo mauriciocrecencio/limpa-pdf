@@ -1,5 +1,5 @@
 import { mount } from 'svelte'
-import '@fontsource-variable/atkinson-hyperlegible-next/wght.css'
+import '@fontsource-variable/figtree/wght.css'
 import './app.css'
 import App from './ui/App.svelte'
 
